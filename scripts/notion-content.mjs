@@ -969,8 +969,13 @@ async function downloadCover(post, root) {
 async function downloadAsset(url, root, slug, basename, kind) {
   const response = await fetch(url);
   if (!response.ok) {
+    await response.body?.cancel();
     throw new Error(`Failed to download Notion asset ${url}: HTTP ${response.status}`);
   }
+  // Read the body before any other await. S3 answers every 100th request on a connection with
+  // "Connection: close"; if that socket ends while an unread body has paused undici's parser,
+  // Node aborts with assert(!this.paused) in Parser.finish.
+  const buffer = Buffer.from(await response.arrayBuffer());
 
   const contentType = response.headers.get("content-type") ?? "";
   const extension = extensionForAsset(url, contentType);
@@ -978,7 +983,6 @@ async function downloadAsset(url, root, slug, basename, kind) {
   const relative = path.join(kind === "file" ? "files" : "images", "notion", slug, fileName);
   const destination = path.join(root, "static", relative);
   await mkdir(path.dirname(destination), { recursive: true });
-  const buffer = Buffer.from(await response.arrayBuffer());
   await writeFile(destination, buffer);
   return `/${relative.split(path.sep).join("/")}`;
 }
