@@ -16,6 +16,7 @@ import {
   pageToStaticPage,
   prepareGeneratedContent,
   queryPublishedPages,
+  assetDirName,
   rewriteMarkdownAssetUrls,
   rewriteMarkdownImageUrls,
   toPlayerEmbedUrl,
@@ -539,6 +540,11 @@ test("collectRemoteMarkdownAssets self-hosts pdf/file attachment urls in downloa
   assert.ok(assets.some((a) => a.url === url && a.kind === "file"));
   // Proxy mode emits /media/<id> links and must not try to download anything here.
   assert.deepEqual(collectRemoteMarkdownAssets(markdown, "proxy"), []);
+});
+
+test("names asset folders without spaces so Markdown image links stay valid", () => {
+  assert.equal(assetDirName("2026년 6월 15일"), "2026년-6월-15일");
+  assert.equal(assetDirName("notion-publishing-smoke-test"), "notion-publishing-smoke-test");
 });
 
 test("rewrites remote Markdown images to generated local paths", () => {
