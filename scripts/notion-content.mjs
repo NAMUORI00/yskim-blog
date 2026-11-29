@@ -335,6 +335,12 @@ export function hasTemporaryNotionUrl(markdown) {
   );
 }
 
+// Asset folders are named after the slug. A Markdown link destination cannot hold spaces, so a slug such as
+// "2026년 6월 15일" would leave its images as literal `![...](...)` text; use dashes in the folder name instead.
+export function assetDirName(slug) {
+  return String(slug).trim().replace(/\s+/g, "-");
+}
+
 export function rewriteMarkdownImageUrls(markdown, replacements) {
   return markdown.replace(/!\[([^\]]*)\]\((https?:\/\/[^)\s]+)\)/g, (match, alt, url) => {
     const replacement = replacements.get(url);
@@ -980,7 +986,7 @@ async function downloadAsset(url, root, slug, basename, kind) {
   const contentType = response.headers.get("content-type") ?? "";
   const extension = extensionForAsset(url, contentType);
   const fileName = `${basename}${extension}`;
-  const relative = path.join(kind === "file" ? "files" : "images", "notion", slug, fileName);
+  const relative = path.join(kind === "file" ? "files" : "images", "notion", assetDirName(slug), fileName);
   const destination = path.join(root, "static", relative);
   await mkdir(path.dirname(destination), { recursive: true });
   await writeFile(destination, buffer);
