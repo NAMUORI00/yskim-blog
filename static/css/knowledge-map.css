@@ -842,6 +842,16 @@ html.js .km-host:not([data-km-state="failed"]):not([data-km-state="empty"]) .km-
   -webkit-tap-highlight-color: transparent;
 }
 
+.km-floor-targets {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
+.km-floor-targets > .km-node {
+  pointer-events: auto;
+}
+
 .km-node:focus {
   outline: none;
 }

@@ -5,6 +5,7 @@
   import {
     computeFloorScene,
     FLOOR_HIT,
+    FLOOR_LAYERS,
     floorViewport,
     isFloorKey,
     LAYER_TITLES,
@@ -49,7 +50,14 @@
   let root = $state(null);
   const settled = $derived(unfold >= 1);
   const counts = $derived(layerCounts(map));
-  const view = $derived(floorViewport(variant, Math.max(160, width - 16), { counts, maxHeight: Math.max(160, height - HEAD[variant] - 12), unfold }));
+  const viewWidth = $derived(Math.max(160, width - 16));
+  const viewOptions = $derived({ counts, maxHeight: Math.max(160, height - HEAD[variant] - 12) });
+  // Unfolding moves each rigid plane vertically. Keep its internal layout at full size;
+  // translate the strokes, glyphs, labels, and actual hit targets together.
+  const view = $derived(floorViewport(variant, viewWidth, viewOptions));
+  const shifting = $derived(floorViewport(variant, viewWidth, { ...viewOptions, unfold }));
+  const offsets = $derived(Object.fromEntries(FLOOR_LAYERS.map((layer) => [layer, shifting.centers[layer] - view.centers[layer]])));
+  const layers = $derived(FLOOR_LAYERS.map((layer) => ({ layer, nodes: map.nodes.filter((node) => node.layer === layer) })));
   const scene = $derived(computeFloorScene({ map, plan, view, variant, focusId: settled ? focusId : null, currentId, density }));
   const hitSize = $derived(FLOOR_HIT[variant] ?? FLOOR_HIT.rail);
   const roving = $derived(rovingId && map.byId.has(rovingId) ? rovingId : map.nodes[0]?.id ?? null);
@@ -90,7 +98,7 @@
       <svg class="km-svg" width={view.width} height={view.height} viewBox="0 0 {view.width} {view.height}" aria-hidden="true" focusable="false">
         {#each scene.titles as title (title.layer)}
           {@const corners = planeCorners(view, title.layer)}
-          <g class="km-plane" data-layer={title.layer}>
+          <g class="km-plane" data-layer={title.layer} transform={offsets[title.layer] ? `translate(0 ${offsets[title.layer]})` : undefined}>
             {#if view.rise > 0.05}<polygon class="km-plane-slab" points={points(slabPoints(corners, 3.2 * view.rise))} />{/if}
             <polygon class="km-plane-face" points={points(corners)} />
             <g class="km-plane-grid">
@@ -107,7 +115,7 @@
             </g>
           </g>
         {/each}
-        <g class="km-side-threads">
+        <g class="km-side-threads" transform={offsets.post ? `translate(0 ${offsets.post})` : undefined}>
           {#each scene.sideThreads as thread (thread.key)}
             <path
               class="km-side-thread"
@@ -130,26 +138,30 @@
           {/each}
         </g>
         <g class="km-marks">
-          {#each map.nodes as node (node.id)}
-            {@const position = scene.positions.get(node.id)}
-            {#if position}
-              {@const half = MARK.topic}
-              <g class="km-mark" data-layer={node.layer} data-state={scene.states.get(node.id)} data-current={node.id === currentId ? "true" : undefined}>
-                {#if position.lift > 0}
-                  <ellipse class="km-shadow" cx={fx(position.base.x)} cy={fx(position.base.y)} rx="5" ry={fx(Math.max(1.2, 5 * view.tilt))} />
-                  <line class="km-stem" x1={fx(position.base.x)} y1={fx(position.base.y)} x2={fx(position.top.x)} y2={fx(position.top.y)} />
+          {#each layers as group (group.layer)}
+            <g transform={offsets[group.layer] ? `translate(0 ${offsets[group.layer]})` : undefined}>
+              {#each group.nodes as node (node.id)}
+                {@const position = scene.positions.get(node.id)}
+                {#if position}
+                  {@const half = MARK.topic}
+                  <g class="km-mark" data-layer={node.layer} data-state={scene.states.get(node.id)} data-current={node.id === currentId ? "true" : undefined}>
+                    {#if position.lift > 0}
+                      <ellipse class="km-shadow" cx={fx(position.base.x)} cy={fx(position.base.y)} rx="5" ry={fx(Math.max(1.2, 5 * view.tilt))} />
+                      <line class="km-stem" x1={fx(position.base.x)} y1={fx(position.base.y)} x2={fx(position.top.x)} y2={fx(position.top.y)} />
+                    {/if}
+                    <g class="km-glyph" style:transform="translate({fx(position.top.x)}px, {fx(position.top.y)}px)">
+                      {#if node.id === focusId}<circle class="km-halo" r={MARK[node.layer] + 5} />{/if}
+                      {#if node.id === currentId}<circle class="km-current" r={MARK[node.layer] + 2.6} />{/if}
+                      {#if node.layer === "topic"}
+                        <path class="km-dot" d="M 0 {-half} L {half} 0 L 0 {half} L {-half} 0 Z" />
+                      {:else}
+                        <circle class="km-dot" r={MARK[node.layer]} />
+                      {/if}
+                    </g>
+                  </g>
                 {/if}
-                <g class="km-glyph" style:transform="translate({fx(position.top.x)}px, {fx(position.top.y)}px)">
-                  {#if node.id === focusId}<circle class="km-halo" r={MARK[node.layer] + 5} />{/if}
-                  {#if node.id === currentId}<circle class="km-current" r={MARK[node.layer] + 2.6} />{/if}
-                  {#if node.layer === "topic"}
-                    <path class="km-dot" d="M 0 {-half} L {half} 0 L 0 {half} L {-half} 0 Z" />
-                  {:else}
-                    <circle class="km-dot" r={MARK[node.layer]} />
-                  {/if}
-                </g>
-              </g>
-            {/if}
+              {/each}
+            </g>
           {/each}
         </g>
       </svg>
@@ -172,7 +184,7 @@
             data-covered={scene.coveredTitles.has(title.layer) ? "true" : undefined}
             aria-hidden="true"
             style:left="{title.box.left}px"
-            style:top="{title.box.top}px"
+            style:top="{title.box.top + offsets[title.layer]}px"
             style:width="{title.box.width}px"
             style:height="{title.box.height}px"
             style:opacity={settled ? undefined : Math.max(0, (unfold - 0.4) / 0.6)}
@@ -182,49 +194,53 @@
             <span class="km-layer-count">{title.count}</span>
           </div>
         {/each}
-        {#each map.nodes as node (node.id)}
-          {@const position = scene.positions.get(node.id)}
-          {#if position}
-            {@const placed = scene.labels.get(node.id)}
-            {@const hit = hitSize[node.layer]}
-            <button
-              type="button"
-              class="km-node"
-              data-node-id={node.id}
-              data-layer={node.layer}
-              data-state={scene.states.get(node.id)}
-              data-labelled={placed ? "true" : undefined}
-              data-cue={node.id === cueId ? "true" : undefined}
-              data-current={node.id === currentId ? "true" : undefined}
-              aria-label={nodeName(node)}
-              aria-pressed={pinnedId === node.id}
-              tabindex={node.id === roving ? 0 : -1}
-              style:left="{position.top.x}px"
-              style:top="{position.top.y}px"
-              style:width="{hit}px"
-              style:height="{hit}px"
-              onclick={() => onActivate(node.id)}
-              onpointerenter={(event) => {
-                if (event.pointerType !== "touch" && settled) onHover(node.id);
-              }}
-              onpointerleave={() => onHover(null)}
-              onfocus={(event) => {
-                onRove(node.id);
-                if (isFocusVisible(event.currentTarget)) onKeyboardFocus(node.id);
-              }}
-              onblur={() => onKeyboardFocus(null)}
-            >
-              {#if placed}
-                <span
-                  class="km-label"
-                  data-side={placed.side}
-                  style:left="{placed.box.left - (position.top.x - hit / 2)}px"
-                  style:top="{placed.box.top - (position.top.y - hit / 2)}px"
-                  style:font-size="{scene.type[node.layer]}px"
-                >{node.layer === "topic" ? `#${node.label}` : node.label}</span>
+        {#each layers as group (group.layer)}
+          <div class="km-floor-targets" style:transform={offsets[group.layer] ? `translateY(${offsets[group.layer]}px)` : undefined}>
+            {#each group.nodes as node (node.id)}
+              {@const position = scene.positions.get(node.id)}
+              {#if position}
+                {@const placed = scene.labels.get(node.id)}
+                {@const hit = hitSize[node.layer]}
+                <button
+                  type="button"
+                  class="km-node"
+                  data-node-id={node.id}
+                  data-layer={node.layer}
+                  data-state={scene.states.get(node.id)}
+                  data-labelled={placed ? "true" : undefined}
+                  data-cue={node.id === cueId ? "true" : undefined}
+                  data-current={node.id === currentId ? "true" : undefined}
+                  aria-label={nodeName(node)}
+                  aria-pressed={pinnedId === node.id}
+                  tabindex={node.id === roving ? 0 : -1}
+                  style:left="{position.top.x}px"
+                  style:top="{position.top.y}px"
+                  style:width="{hit}px"
+                  style:height="{hit}px"
+                  onclick={() => onActivate(node.id)}
+                  onpointerenter={(event) => {
+                    if (event.pointerType !== "touch" && settled) onHover(node.id);
+                  }}
+                  onpointerleave={() => onHover(null)}
+                  onfocus={(event) => {
+                    onRove(node.id);
+                    if (isFocusVisible(event.currentTarget)) onKeyboardFocus(node.id);
+                  }}
+                  onblur={() => onKeyboardFocus(null)}
+                >
+                  {#if placed}
+                    <span
+                      class="km-label"
+                      data-side={placed.side}
+                      style:left="{placed.box.left - (position.top.x - hit / 2)}px"
+                      style:top="{placed.box.top - (position.top.y - hit / 2)}px"
+                      style:font-size="{scene.type[node.layer]}px"
+                    >{node.layer === "topic" ? `#${node.label}` : node.label}</span>
+                  {/if}
+                </button>
               {/if}
-            </button>
-          {/if}
+            {/each}
+          </div>
         {/each}
       </div>
     </div>

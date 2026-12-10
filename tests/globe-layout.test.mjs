@@ -9,6 +9,7 @@ import {
   defaultCamera,
   domainLabelMisses,
   fitView,
+  frameProjection,
   forwardCamera,
   layoutGlobe,
   neighborhood,
@@ -19,6 +20,7 @@ import {
   toCamera,
 } from "../src/lib/graph/globe-layout.mjs";
 import { CANVAS_PADDING, computeGlobeScene, navigateDomains } from "../src/lib/graph/globe-scene.mjs";
+import { buildMotionModel, motionFrame, nodeDrift } from "../src/lib/graph/motion.mjs";
 import { buildTaxonomy } from "../src/lib/taxonomy.mjs";
 
 function entry(slug, categories, tags, date = "2026-01-01", body = "") {
@@ -37,6 +39,33 @@ function blog() {
 }
 
 const railView = (layout, width = RAIL_WIDTHS[1]) => fitView(layout, width, Math.round(width * RAIL_ASPECT), CANVAS_PADDING.rail);
+
+test("a rendered frame keeps the individual star projection and ignores undisplayed layout entries", () => {
+  const graph = blog();
+  const layout = layoutGlobe(graph);
+  layout.positions.set("outside-the-view", { x: 1, y: -1, z: 0 });
+  const view = railView(layout);
+  const model = buildMotionModel(graph, layout);
+  const time = 3.1;
+  const scratch = {};
+  for (const yaw of [-2.1, 0, 1.7]) {
+    const camera = { ...defaultCamera(layout), yaw, zoom: 1.55, panY: -7 };
+    const project = frameProjection(view, camera, layout);
+    for (const amplitude of [0, 0.02]) {
+      const frame = motionFrame({ model, layout, view, camera, time, amplitude, parallax: { yaw: 0, pitch: 0 } });
+      assert.equal(frame.nodes.has("outside-the-view"), false);
+      for (const [id, at] of frame.nodes) {
+        const base = layout.positions.get(id);
+        const delta = nodeDrift(model, id, time);
+        const point = { x: base.x + amplitude * delta.x, y: base.y + amplitude * delta.y, z: base.z + amplitude * delta.z };
+        const expected = projectPoint(view, camera, layout, point);
+        assert.equal(project(point, scratch), scratch);
+        assert.deepEqual(scratch, expected);
+        assert.deepEqual(at, { x: expected.x, y: expected.y });
+      }
+    }
+  }
+});
 
 test("the globe layout is deterministic", () => {
   const graph = blog();

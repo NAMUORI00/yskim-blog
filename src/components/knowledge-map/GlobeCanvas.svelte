@@ -90,7 +90,7 @@
 
   $effect(() => {
     driver.update(
-      { graph, layout, view, camera, scene, variant, interactive, activeId: starId ?? activeId, moving, coarse, signals: animate && !scene.hood && !hiddenDomain },
+      { graph, layout, view, camera, scene, variant, interactive, hiddenDomain, sparks, activeId: starId ?? activeId, moving, coarse, signals: animate && !scene.hood && !hiddenDomain },
       root,
     );
   });
@@ -179,6 +179,8 @@
   onpointermove={interactive ? (event) => driver.pointerMove(event) : undefined}
   onpointerleave={interactive ? () => driver.pointerLeave() : undefined}
 >
+  <!-- While running, the frame driver owns animated geometry, including the hit positions.
+       Markup provides each still position when motion is off or the document is paused. -->
   <svg class="kg3-svg" width={view.width} height={view.height} viewBox="0 0 {view.width} {view.height}" aria-hidden="true" focusable="false">
     {#if interactive}
       <defs>
@@ -189,11 +191,11 @@
         </radialGradient>
       </defs>
     {/if}
-    <path class="kg3-equator" d={scene.equator} />
+    <path class="kg3-equator" d={running ? undefined : scene.equator} />
     <g class="kg3-spokes">
       {#each scene.spokes as spoke (spoke.domain)}
         {#if spoke.domain !== hiddenDomain}
-          <line class="kg3-spoke" data-domain={spoke.domain} data-state={spoke.state} x1={fx(scene.core.x)} y1={fx(scene.core.y)} x2={fx(spoke.x)} y2={fx(spoke.y)} />
+          <line class="kg3-spoke" data-domain={spoke.domain} data-state={spoke.state} x1={running ? undefined : fx(scene.core.x)} y1={running ? undefined : fx(scene.core.y)} x2={running ? undefined : fx(spoke.x)} y2={running ? undefined : fx(spoke.y)} />
         {/if}
       {/each}
     </g>
@@ -215,10 +217,10 @@
             data-tier={link.tier}
             data-cross={link.cross ? "true" : undefined}
             data-relation={link.relation}
-            x1={fx(link.a.x)}
-            y1={fx(link.a.y)}
-            x2={fx(link.b.x)}
-            y2={fx(link.b.y)}
+            x1={running ? undefined : fx(link.a.x)}
+            y1={running ? undefined : fx(link.a.y)}
+            x2={running ? undefined : fx(link.b.x)}
+            y2={running ? undefined : fx(link.b.y)}
             opacity={fx(linkOpacity(link.tier, (link.a.fog + link.b.fog) / 2, link.cross))}
           />
         {/if}
@@ -232,10 +234,10 @@
             data-ambient={spark.ambient ? "true" : undefined}
             data-source={spark.source}
             data-target={spark.target}
-            x1={fx(spark.from.x)}
-            y1={fx(spark.from.y)}
-            x2={fx(spark.to.x)}
-            y2={fx(spark.to.y)}
+            x1={running ? undefined : fx(spark.from.x)}
+            y1={running ? undefined : fx(spark.from.y)}
+            x2={running ? undefined : fx(spark.to.x)}
+            y2={running ? undefined : fx(spark.to.y)}
             stroke-dasharray="9 {fx(spark.length + 18)}"
             style:--kg3-spark-length={fx(spark.length)}
             style:--kg3-spark-segment="9"
@@ -263,7 +265,7 @@
             data-state={state}
             data-current={id === currentId ? "true" : undefined}
             data-active={star ? "true" : undefined}
-            transform="translate({fx(point.x)} {fx(point.y)})"
+            transform={running ? undefined : `translate(${fx(point.x)} ${fx(point.y)})`}
             opacity={fx(star ? Math.max(0.9, opacity) : opacity)}
           >
             {#if interactive}<circle class="kg3-glow" r={fx(point.r + 9)} fill="url(#{glowId})" opacity="0" />{/if}
@@ -334,8 +336,8 @@
             data-node-id={node.id}
             data-domain={node.domain}
             aria-hidden="true"
-            style:left="{fx(point.x)}px"
-            style:top="{fx(point.y)}px"
+            style:left="{running ? 0 : fx(point.x)}px"
+            style:top="{running ? 0 : fx(point.y)}px"
             style:width="{hit}px"
             style:height="{hit}px"
             style:z-index={20 + (scene.rank.get(node.id) ?? 0)}

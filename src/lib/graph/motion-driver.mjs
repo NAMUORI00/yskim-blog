@@ -1,7 +1,7 @@
 // Writes the globe's quiet motion straight into the DOM, ported from the
 // portfolio's useCanvasMotion: Svelte renders the still scene, and while motion
 // runs one shared frame clock moves dots, hit areas, names, links, spokes,
-// cluster labels, and the equator by the same projection (~30 fps, sub-pixel
+// cluster labels, and the equator by the same projection (up to 60 fps, sub-pixel
 // changes skipped). Stopping restores the still positions. Pointer glow is a
 // response to the pointer, not motion, so it stays when motion is off.
 import { clamp, equatorPath } from "./globe-layout.mjs";
@@ -19,8 +19,8 @@ import {
   subscribeFrames,
 } from "./motion.mjs";
 
-const FRAME_MS = 30;
-const COARSE_FRAME_MS = 40;
+// Leave room for fractional timestamps on a 59.94/60 Hz display.
+const FRAME_MS = 1000 / 60 - 0.8;
 const MAX_STEP_MS = 64;
 const INTENSITY_MS = 700;
 const PARALLAX_FOLLOW_MS = 450;
@@ -80,6 +80,8 @@ export function createMotionDriver({ onSignal = () => {}, onRunning = () => {} }
   let glowRequest = null;
   let styleCache = new WeakMap();
   let lineCache = new WeakMap();
+  let hasGlow = false;
+  let lastSceneDraw = -Infinity;
   const frame = { nodes: new Map(), domains: new Map() };
   let framed = false;
   const calm = new Map();
@@ -107,10 +109,16 @@ export function createMotionDriver({ onSignal = () => {}, onRunning = () => {} }
     const y1 = round1(a.y);
     const x2 = round1(b.x);
     const y2 = round1(b.y);
-    const key = `${x1} ${y1} ${x2} ${y2}`;
-    if (lineCache.get(el) === key) return;
-    lineCache.set(el, key);
-    setLineAttributes(el, x1, y1, x2, y2);
+    const before = lineCache.get(el);
+    if (!before) {
+      lineCache.set(el, [x1, y1, x2, y2]);
+      setLineAttributes(el, x1, y1, x2, y2);
+      return;
+    }
+    if (before[0] !== x1) { before[0] = x1; el.setAttribute("x1", String(x1)); }
+    if (before[1] !== y1) { before[1] = y1; el.setAttribute("y1", String(y1)); }
+    if (before[2] !== x2) { before[2] = x2; el.setAttribute("x2", String(x2)); }
+    if (before[3] !== y2) { before[3] = y2; el.setAttribute("y2", String(y2)); }
   }
 
   function setPath(el, d) {
@@ -164,11 +172,17 @@ export function createMotionDriver({ onSignal = () => {}, onRunning = () => {} }
   }
 
   function drawGlows(positions) {
+    if (!local && !hasGlow) return;
+    hasGlow = false;
     const radius = GLOW_RADIUS[input.variant];
     for (const { id, glow } of index.nodes) {
       if (!glow) continue;
       const at = positions.get(id);
-      const strength = local && at ? glowStrength(Math.hypot(at.x - local.x, at.y - local.y), radius) : 0;
+      const dx = local && at ? at.x - local.x : Infinity;
+      const dy = local && at ? at.y - local.y : Infinity;
+      const distance2 = dx * dx + dy * dy;
+      const strength = distance2 < radius * radius ? glowStrength(Math.sqrt(distance2), radius) : 0;
+      if (strength >= 0.01) hasGlow = true;
       setStyle(glow, "opacity", strength < 0.01 ? "" : String(Math.round(strength * 100) / 100));
     }
   }
@@ -184,8 +198,7 @@ export function createMotionDriver({ onSignal = () => {}, onRunning = () => {} }
     }
     for (const { id, el } of index.stars) {
       const at = frame.nodes.get(id);
-      const base = scene.points.get(id);
-      if (at && base) setStyle(el, "transform", `${HIT_CENTER} translate(${round1(at.x - fixed2(base.x))}px, ${round1(at.y - fixed2(base.y))}px)`);
+      if (at) setStyle(el, "transform", `translate(${round1(at.x)}px, ${round1(at.y)}px) ${HIT_CENTER}`);
     }
     for (const { id, el } of index.names) {
       const at = frame.nodes.get(id);
@@ -216,7 +229,11 @@ export function createMotionDriver({ onSignal = () => {}, onRunning = () => {} }
       const at = frame.domains.get(domain);
       if (at) setLine(el, scene.core, at);
     }
-    if (index.equator) setPath(index.equator, equatorPath(view, { ...camera, yaw: camera.yaw + parallax.yaw, pitch: camera.pitch + parallax.pitch }, layout));
+    if (index.equator) {
+      const curve = parallax.yaw === 0 && parallax.pitch === 0 ? scene.equator
+        : equatorPath(view, { ...camera, yaw: camera.yaw + parallax.yaw, pitch: camera.pitch + parallax.pitch }, layout);
+      setPath(index.equator, curve);
+    }
     drawGlows(frame.nodes);
   }
 
@@ -254,12 +271,12 @@ export function createMotionDriver({ onSignal = () => {}, onRunning = () => {} }
 
   function tick(now) {
     if (!input) return;
-    const gap = input.coarse ? COARSE_FRAME_MS : FRAME_MS;
-    if (lastDraw !== null && now - lastDraw < gap) return;
+    if (lastDraw !== null && now - lastDraw < FRAME_MS) return;
     const dt = lastDraw === null ? 16 : Math.min(MAX_STEP_MS, now - lastDraw);
     lastDraw = now;
     step(dt);
-    draw();
+    // Camera input can already have painted the projected scene for this frame.
+    if (now - lastSceneDraw >= FRAME_MS + 2) draw();
   }
 
   function requestGlow() {
@@ -279,6 +296,9 @@ export function createMotionDriver({ onSignal = () => {}, onRunning = () => {} }
     },
     /** Latest still scene and settings (call after every render). */
     update(next, nextRoot) {
+      const prev = input;
+      const membershipChanged = !prev || root !== nextRoot || prev.graph !== next.graph || prev.layout !== next.layout
+        || prev.hiddenDomain !== next.hiddenDomain || prev.interactive !== next.interactive;
       input = next;
       root = nextRoot;
       if (!model || modelGraph !== next.graph || modelLayout !== next.layout) {
@@ -287,17 +307,37 @@ export function createMotionDriver({ onSignal = () => {}, onRunning = () => {} }
         modelLayout = next.layout;
         signals = signalSequence(next.scene.links);
         signalIndex = 0;
+        frame.nodes.clear();
+        frame.domains.clear();
+        framed = false;
       }
       baseDomains = new Map(next.scene.domains.map((item) => [item.domain.id, { x: item.x, y: item.y }]));
-      index = root ? indexElements(root) : EMPTY;
-      lineCache = new WeakMap();
-      if (stopFrames) draw();
+      // Keyed stars and edges retain their elements even when camera depth changes their order.
+      // Labels can enter or leave the viewport, and a pulse replaces its keyed spark.
+      if (!root) index = EMPTY;
+      else if (membershipChanged) index = indexElements(root);
+      else {
+        if (next.scene.labels !== prev.scene.labels && (next.scene.labels.size !== prev.scene.labels.size
+            || [...next.scene.labels.keys()].some((id) => !prev.scene.labels.has(id)))) {
+          index.names = [...root.querySelectorAll(".kg3-label[data-node-id]")].map((el) => ({ id: el.dataset.nodeId, el }));
+          index.labels = [...root.querySelectorAll("button.kg3-domain[data-domain]")].map((el) => ({ domain: el.dataset.domain, el }));
+        }
+        if (next.sparks !== prev.sparks) {
+          index.sparks = [...root.querySelectorAll("line.kg3-spark")].map((el) => ({ source: el.dataset.source, target: el.dataset.target, el }));
+        }
+      }
+      if (membershipChanged) lineCache = new WeakMap();
+      if (stopFrames) {
+        draw();
+        lastSceneDraw = performance.now();
+      }
     },
     start() {
       if (stopFrames) return;
       intensity = 0;
       lastDraw = null;
       framed = false;
+      draw();
       stopFrames = subscribeFrames(tick);
       onRunning(true);
     },

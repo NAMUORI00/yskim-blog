@@ -438,12 +438,32 @@ export function fitView(layout, width, height, padding) {
   return { width, height, focal, cx: width / 2, cy: padding.padTop + slack / 2 + maxY * focal };
 }
 
-export function projectPoint(view, camera, layout, point) {
-  const c = toCamera(point, camera.yaw, camera.pitch);
-  const depth = CAMERA_DISTANCE - c.z;
+function screenPoint(view, camera, layout, x, y, z, out) {
+  const depth = CAMERA_DISTANCE - z;
   const s = (view.focal * camera.zoom) / depth;
   const t = clamp((depth - (CAMERA_DISTANCE - layout.radius)) / (2 * layout.radius), 0, 1);
-  return { x: view.cx + camera.panX + c.x * s, y: view.cy + camera.panY - c.y * s, scale: CAMERA_DISTANCE / depth, depth, fog: 1 - FOG_STRENGTH * t };
+  out.x = view.cx + camera.panX + x * s;
+  out.y = view.cy + camera.panY - y * s;
+  out.scale = CAMERA_DISTANCE / depth;
+  out.depth = depth;
+  out.fog = 1 - FOG_STRENGTH * t;
+  return out;
+}
+
+export function projectPoint(view, camera, layout, point) {
+  const c = toCamera(point, camera.yaw, camera.pitch);
+  return screenPoint(view, camera, layout, c.x, c.y, c.z, {});
+}
+
+/** One rotation per camera frame instead of rebuilding it for every star and line end. */
+export function frameProjection(view, camera, layout) {
+  const cy = Math.cos(camera.yaw), sy = Math.sin(camera.yaw);
+  const cp = Math.cos(camera.pitch), sp = Math.sin(camera.pitch);
+  return (point, out = {}) => {
+    const x = point.x * cy + point.z * sy;
+    const z = -point.x * sy + point.z * cy;
+    return screenPoint(view, camera, layout, x, point.y * cp - z * sp, point.y * sp + z * cp, out);
+  };
 }
 
 /** The shell's equator, projected — shows the globe's tilt and turn. */

@@ -10,6 +10,7 @@ import {
   domainLabelFont,
   domainLabelWidth,
   equatorPath,
+  frameProjection,
   estimateTextWidth,
   labelPriority3d,
   neighborhood,
@@ -17,7 +18,6 @@ import {
   nodeState,
   placeLabels3d,
   projectDomains,
-  projectPoint,
   RAIL_PADDING,
 } from "./globe-layout.mjs";
 
@@ -94,10 +94,11 @@ export function computeGlobeScene(input) {
   const currentDomain = currentId ? graph.byId.get(currentId)?.domain ?? null : null;
 
   const points = new Map();
+  const project = frameProjection(view, camera, layout);
   for (const node of graph.nodes) {
     const position = layout.positions.get(node.id);
     if (!position) continue;
-    const projected = projectPoint(view, camera, layout, position);
+    const projected = project(position);
     const current = node.id === currentId ? 1.2 : 1;
     points.set(node.id, { ...projected, r: nodeRadius(node) * clamp(projected.scale, 0.72, 1.45) * grow * current });
   }

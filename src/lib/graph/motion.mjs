@@ -3,7 +3,7 @@
 // little (5.5–9.5 s); pointing at empty space turns the globe slightly towards
 // the pointer. Periods and phases come from id hashes (no randomness), sizes are
 // a few pixels, and amplitude 0 is exactly the static layout.
-import { CAMERA_DISTANCE, clamp, hash01, projectPoint } from "./globe-layout.mjs";
+import { CAMERA_DISTANCE, clamp, frameProjection, hash01 } from "./globe-layout.mjs";
 
 export const DRIFT_PX = { rail: 2.4, compact: 0, explorer: 4.5 };
 export const PARALLAX_PX = { rail: 10, compact: 0, explorer: 16 };
@@ -82,6 +82,10 @@ export function nodeDrift(model, id, t, out = { x: 0, y: 0, z: 0 }) {
   }
   const drift = domainDrift(model, item.domain, t, scratch);
   const breath = domainBreath(model, item.domain, t);
+  return combinedDrift(item, t, drift, breath, out);
+}
+
+function combinedDrift(item, t, drift, breath, out) {
   const [wx, wy, wz] = item.wobble;
   out.x = SHARE.drift * drift.x + SHARE.breath * item.radial.x * breath + (SHARE.wobble * sinAt(wx, t)) / SQRT3;
   out.y = SHARE.drift * drift.y + SHARE.breath * item.radial.y * breath + (SHARE.wobble * sinAt(wy, t)) / SQRT3;
@@ -139,13 +143,22 @@ export function motionFrame(input, out) {
   const camera = { ...input.camera, yaw: input.camera.yaw + input.parallax.yaw, pitch: input.camera.pitch + input.parallax.pitch };
   const offset = { x: 0, y: 0, z: 0 };
   const point = { x: 0, y: 0, z: 0 };
-  for (const [id, base] of layout.positions) {
+  const project = frameProjection(view, camera, layout);
+  const projected = {};
+  const phases = new Map();
+  for (const domain of model.domains.keys()) {
+    phases.set(domain, { drift: domainDrift(model, domain, time), breath: domainBreath(model, domain, time) });
+  }
+  // The payload includes stars outside this view. Only project the displayed subset.
+  for (const [id, item] of model.nodes) {
+    const base = layout.positions.get(id);
     const k = amplitude * (calm?.get(id) ?? 1);
-    if (k > 0) nodeDrift(model, id, time, offset);
+    const phase = phases.get(item.domain);
+    if (k > 0) combinedDrift(item, time, phase.drift, phase.breath, offset);
     point.x = base.x + (k > 0 ? offset.x * k : 0);
     point.y = base.y + (k > 0 ? offset.y * k : 0);
     point.z = base.z + (k > 0 ? offset.z * k : 0);
-    const projected = projectPoint(view, camera, layout, point);
+    project(point, projected);
     const slot = frame.nodes.get(id);
     if (slot) {
       slot.x = projected.x;
@@ -154,13 +167,13 @@ export function motionFrame(input, out) {
   }
   for (const [domain, center] of layout.centers) {
     const k = amplitude * (domainCalm?.get(domain) ?? 1);
-    if (k > 0) domainDrift(model, domain, time, offset);
-    point.x = center.x + (k > 0 ? offset.x * k * SHARE.drift : 0);
-    point.y = center.y + (k > 0 ? offset.y * k * SHARE.drift : 0);
-    point.z = center.z + (k > 0 ? offset.z * k * SHARE.drift : 0);
-    const projected = projectPoint(view, camera, layout, point);
+    const phase = phases.get(domain);
+    point.x = center.x + (k > 0 && phase ? phase.drift.x * k * SHARE.drift : 0);
+    point.y = center.y + (k > 0 && phase ? phase.drift.y * k * SHARE.drift : 0);
+    point.z = center.z + (k > 0 && phase ? phase.drift.z * k * SHARE.drift : 0);
+    project(point, projected);
     const reach = model.domains.get(domain)?.reach ?? 1;
-    const scale = k > 0 ? 1 + (k * SHARE.breath * domainBreath(model, domain, time)) / reach : 1;
+    const scale = k > 0 && phase ? 1 + (k * SHARE.breath * phase.breath) / reach : 1;
     const slot = frame.domains.get(domain);
     if (slot) {
       slot.x = projected.x;

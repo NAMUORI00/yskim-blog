@@ -10,6 +10,7 @@ import {
   layerCounts,
   layoutFloorPlan,
   minimumLayerGap,
+  projectFloor,
   navigateFloor,
 } from "../src/lib/graph/floor-layout.mjs";
 import { boxesOverlap } from "../src/lib/graph/globe-layout.mjs";
@@ -45,6 +46,29 @@ test("an opened category has three layers: itself, its topics, and every post fi
   assert.deepEqual(map.above.get("post:d"), ["category:개발"]);
   assert.deepEqual(map.sideLinks, [{ source: "post:a", target: "post:b" }]);
   assert.equal(map.byId.get("topic:css").count, 2);
+});
+
+test("each rigid floor and its hit targets follow the same projection while unfolding", () => {
+  const map = buildFloorMap(sample(), "개발");
+  const plan = layoutFloorPlan(map);
+  for (const variant of ["rail", "explorer"]) {
+    const width = variant === "rail" ? 282 : 800;
+    const options = { counts: layerCounts(map), maxHeight: 580 };
+    const open = floorViewport(variant, width, options);
+    for (const unfold of [0, 0.35, 0.8, 1]) {
+      const moving = floorViewport(variant, width, { ...options, unfold });
+      for (const node of map.nodes) {
+        const position = plan.get(node.id);
+        const offset = moving.centers[node.layer] - open.centers[node.layer];
+        for (const lift of [0, 5]) {
+          const base = projectFloor(open, node.layer, position, lift);
+          const actual = projectFloor(moving, node.layer, position, lift);
+          assert.equal(actual.x, base.x);
+          assert.ok(Math.abs(actual.y - (base.y + offset)) < 1e-9);
+        }
+      }
+    }
+  }
 });
 
 test("the plan is deterministic, bounded, and keeps neighbours apart", () => {

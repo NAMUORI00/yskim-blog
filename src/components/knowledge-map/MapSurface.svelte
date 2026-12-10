@@ -95,8 +95,11 @@
 
   const globeView = $derived(fitView(layout, Math.max(1, frameWidth), Math.max(1, frameHeight), CANVAS_PADDING[variant]));
   const focus = $derived(resolveFocus({ hoverId, keyboardId, pinnedId: explore.pinnedId }, (id) => graph.byId.has(id) || graph.domainByKey.has(id)));
-  const floorMap = $derived(viewState.shown ? buildFloorMap(graph, viewState.shown) : null);
-  const floorPlan = $derived(viewState.shown ? data.floors.get(viewState.shown) ?? new Map() : null);
+  // Camera updates and unfolding replace the view snapshot, but do not change floor membership.
+  const shownDomain = $derived(viewState.shown);
+  const camera = $derived(viewState.camera);
+  const floorMap = $derived(shownDomain ? buildFloorMap(graph, shownDomain) : null);
+  const floorPlan = $derived(shownDomain ? data.floors.get(shownDomain) ?? new Map() : null);
   const showDetail = $derived(Boolean(viewState.shown && floorMap && viewState.unfold > 0));
   const globeOpacity = $derived(showDetail ? Math.max(0, 1 - viewState.unfold / GLOBE_FADE) : 1);
   const globeHidden = $derived(showDetail && globeOpacity <= 0);
@@ -373,13 +376,13 @@
             graph={globeGraph}
             {layout}
             view={globeView}
-            camera={viewState.camera}
+            {camera}
             {variant}
             focusId={overviewFocus}
             activeId={globeLive ? activeDomain : null}
             {starId}
             currentId={globeGraph.byId.has(currentId) ? currentId : null}
-            hiddenDomain={showDetail ? viewState.shown : null}
+            hiddenDomain={showDetail ? shownDomain : null}
             density={variant === "explorer" ? "rich" : "quiet"}
             {rovingId}
             {moving}
