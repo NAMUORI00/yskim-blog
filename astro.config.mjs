@@ -5,6 +5,7 @@ import svelte from "@astrojs/svelte";
 import sitemap from "@astrojs/sitemap";
 import remarkMath from "remark-math";
 import rehypeKatex from "rehype-katex";
+import { isLegacyCategoryUrl } from "./src/lib/legacy-categories.mjs";
 
 // https://astro.build/config
 export default defineConfig({
@@ -17,7 +18,7 @@ export default defineConfig({
   build: {
     format: "directory",
   },
-  integrations: [svelte(), sitemap()],
+  integrations: [svelte(), sitemap({ filter: (url) => !isLegacyCategoryUrl(url) })],
   markdown: {
     // Notion video/audio/iframe blocks are emitted as raw HTML and must render.
     // Astro preserves raw HTML in Markdown by default.

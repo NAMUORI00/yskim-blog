@@ -1,0 +1,26 @@
+---
+import Base from "../../layouts/Base.astro";
+import ArchiveView from "../../components/ArchiveView.astro";
+import { getTaxonomy, listItems } from "../../lib/posts";
+import { legacyArchivePages } from "../../lib/legacy-categories.mjs";
+
+export async function getStaticPaths() {
+  const taxonomy = await getTaxonomy();
+  return legacyArchivePages(taxonomy).map(({ path, ...archive }) => ({
+    params: { previous: path }, props: { archive },
+  }));
+}
+
+const { archive } = Astro.props;
+const taxonomy = await getTaxonomy();
+const title = archive.parent ? `${archive.title} · ${archive.parent.label}` : archive.title;
+---
+
+<Base title={archive.page === 1 ? title : `${title} (${archive.page}페이지)`}>
+  <ArchiveView
+    kicker="이전 카테고리"
+    description="카테고리 개편 전 이곳에 있던 글입니다."
+    {...archive}
+    posts={listItems(taxonomy, archive.posts.map((slug) => taxonomy.bySlug.get(slug)!))}
+  />
+</Base>
