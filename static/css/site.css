@@ -476,7 +476,7 @@ html.theme-dark .rail-avatar img {
 }
 
 .rail-count {
-  color: var(--faint);
+  color: var(--muted);
   font-family: var(--font-mono);
   font-size: 0.6875rem;
   font-weight: 400;
@@ -534,6 +534,8 @@ html.theme-dark .rail-avatar img {
   font-weight: 600;
   box-shadow: inset 2px 0 var(--accent);
 }
+
+.rail-directory a.is-active .rail-count { color: var(--accent); }
 
 .rail-nav a {
   display: grid;
