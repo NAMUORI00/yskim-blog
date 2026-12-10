@@ -16,7 +16,7 @@ test("post detail keeps Notion rendering, comments, math, and affiliate disclosu
   const post = await read("src/pages/posts/[slug].astro");
 
   assert.match(post, /import \{ render \} from "astro:content"/);
-  assert.match(post, /const \{ Content \} = await render\(entry\)/);
+  assert.match(post, /const \{ Content, headings \} = await render\(entry\)/);
   assert.match(post, /<Content \/>/);
   assert.match(post, /\{d\.comments && <Comments \/>\}/);
   assert.match(post, /<AffiliateDisclosure \/>/);

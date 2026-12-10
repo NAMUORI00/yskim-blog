@@ -73,10 +73,10 @@ test("the rail mounts from the published data: categories are keyboard targets, 
     assert.equal(map.$('g.kg3-node[data-current="true"]').getAttribute("data-id"), "post:a");
     assert.equal(map.$$("g.kg3-node").length, 8);
     assert.equal(map.$('[data-node-id="post:hidden"]'), null, "a draft reached the map");
-    const panel = map.$(".km-inspector").textContent;
-    assert.match(panel, /지금 읽는 글/);
-    assert.match(panel, /a 글/);
-    assert.match(panel, /이어 읽기/);
+    assert.equal(map.$(".km-inspector"), null, "the idle rail should leave the article navigation to the sidebar");
+    map.$('.kg3-star[data-node-id="post:b"]').dispatchEvent(pointer("pointerenter"));
+    flushSync();
+    assert.match(map.$(".km-inspector").textContent, /b 글/);
   } finally {
     map.destroy();
   }
@@ -232,10 +232,16 @@ test("the wide view is a modal dialog with a list view; Esc steps back before it
     const outline = dialog.querySelector(".km-outline");
     assert.ok(outline);
     assert.deepEqual([...outline.querySelectorAll(".kg3-outline-field")].map((button) => button.textContent), ["개발", "운영 노트", "일기"]);
+    const rows = [...outline.querySelectorAll(".kg3-outline-post")];
+    assert.deepEqual(rows.map((row) => row.querySelector(".kg3-outline-link").getAttribute("href")), ["/posts/a/", "/posts/b/", "/posts/d/", "/posts/c/"]);
+    assert.deepEqual(rows.map((row) => row.querySelector(".kg3-outline-count b").textContent), ["1", "1", "0", "0"]);
+    assert.equal(rows[0].querySelector("time").getAttribute("datetime"), "2026-05-01");
+    assert.equal(outline.querySelector(".kg3-outline-total b").textContent, "2");
 
     [...outline.querySelectorAll(".kg3-outline-field")][0].click();
     flushSync();
-    assert.ok(map.$(".km-surface[data-variant='rail'] .kg3-dv"), "rail did not follow the shared state");
+    assert.equal(outline.querySelector(".kg3-outline-field").getAttribute("aria-pressed"), "true");
+    assert.equal(map.$(".km-surface[data-variant='rail'] .kg3-dv"), null, "the covered rail rendered an unseen floor");
 
     dialog.dispatchEvent(key("Escape"));
     flushSync();
@@ -248,6 +254,22 @@ test("the wide view is a modal dialog with a list view; Esc steps back before it
     flushSync();
     assert.equal(map.$("dialog.km-dialog"), null, "dialog stayed open");
     assert.equal(document.activeElement, expand, "focus did not return to the opener");
+
+    expand.click();
+    flushSync();
+    await settle(2);
+    const reopened = map.$("dialog.km-dialog");
+    reopened.querySelector("button.kg3-domain").click();
+    flushSync();
+    const post = reopened.querySelector(".kg3-dv button[data-layer='post']");
+    assert.ok(post);
+    post.click();
+    flushSync();
+    reopened.querySelector(".km-dialog-close").click();
+    flushSync();
+    await settle(2);
+    assert.ok(map.$(".km-surface[data-variant='rail'] .kg3-dv"), "the visible rail lost the chosen floor");
+    assert.ok(map.$(".km-surface[data-variant='rail'] .km-detail[data-mode='pinned']"), "the visible rail lost the pin");
   } finally {
     map.destroy();
   }

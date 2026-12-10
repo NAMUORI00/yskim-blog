@@ -5,6 +5,7 @@ import ReadingProgress from "../../components/ReadingProgress.svelte";
 import Comments from "../../components/Comments.astro";
 import AffiliateDisclosure from "../../components/AffiliateDisclosure.astro";
 import RelatedPosts from "../../components/RelatedPosts.astro";
+import ArticleContents from "../../components/ArticleContents.astro";
 import PostDemo from "../../components/PostDemo.astro";
 import { SITE } from "../../config";
 import { getPublishedPosts, getTaxonomy } from "../../lib/posts";
@@ -16,7 +17,7 @@ export async function getStaticPaths() {
 }
 
 const { entry } = Astro.props;
-const { Content } = await render(entry);
+const { Content, headings } = await render(entry);
 const d = entry.data;
 const dateStr = d.date.toISOString().slice(0, 10);
 const isAffiliate = d.tags.some((t) => ["affiliate", "제휴"].includes(t.toLowerCase()));
@@ -44,6 +45,7 @@ const breadcrumb = [
   tags={d.tags}
   breadcrumb={breadcrumb}
   math={d.math}
+  {headings}
 >
   <ReadingProgress client:idle />
   <article class="article post">
@@ -78,6 +80,7 @@ const breadcrumb = [
         </ul>
       )}
     </header>
+    <ArticleContents {headings} inline />
     {d.cover && (
       <figure class="article-cover">
         <img src={d.cover} alt="" decoding="async" />

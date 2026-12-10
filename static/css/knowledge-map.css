@@ -1624,6 +1624,22 @@ html.has-km-dialog {
   padding: 1rem 1.25rem 1.5rem;
 }
 
+.km-index-counts {
+  margin: 0 0 0 auto;
+  color: var(--km-muted);
+  font-size: .78rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.km-index-counts span {
+  margin-inline: .25em;
+  color: var(--km-border);
+}
+
+.km-surface[data-variant="explorer"][data-view="list"] .km-surface-body {
+  grid-template-columns: minmax(0, 1fr) clamp(17rem, 26%, 23rem);
+}
+
 .km-surface[data-variant="explorer"] .km-inspector {
   grid-row: 1;
   grid-column: 2;
@@ -1640,87 +1656,174 @@ html.has-km-dialog {
 
 .km-outline {
   display: grid;
-  gap: 1.25rem;
+  gap: 2rem;
+  min-width: 0;
+  container: document-index / inline-size;
 }
 
-.km-outline h3 {
+.kg3-outline-collection { min-width: 0; }
+
+.kg3-outline-heading {
   display: flex;
-  align-items: baseline;
-  gap: 0.4rem;
-  margin: 0 0 0.5rem;
-  color: var(--km-muted);
-  font-family: var(--km-sans);
-  font-size: 0.875rem;
+  align-items: center;
+  gap: .6rem;
+  flex-wrap: wrap;
 }
 
+.km-outline h3,
 .km-outline ul {
-  display: grid;
-  gap: 0.25rem;
   margin: 0;
   padding: 0;
   list-style: none;
 }
 
-.km-outline .km-chips {
-  display: flex;
+.kg3-outline-total,
+.kg3-outline-topics,
+.kg3-outline-columns {
+  color: var(--km-sub);
+  font-size: .75rem;
 }
 
-.km-outline-item {
+.kg3-outline-total b,
+.kg3-outline-count b,
+.kg3-outline-date time {
+  font-family: var(--km-mono);
+  font-variant-numeric: tabular-nums;
+  font-weight: 500;
+}
+
+.km-outline-item,
+.kg3-outline-topics .km-chip {
   appearance: none;
-  display: inline-flex;
-  align-items: center;
-  gap: 0.45rem;
-  min-height: 1.9rem;
-  padding: 0 0.4rem;
-  color: var(--km-ink);
-  background: transparent;
   border: 0;
-  border-radius: 4px;
-  font-family: var(--km-sans);
-  font-size: 0.875rem;
-  line-height: 1.45;
+  border-radius: .25rem;
+  background: transparent;
+  color: var(--km-ink);
+  font: inherit;
   text-align: left;
   cursor: pointer;
 }
 
 .kg3-outline-field {
-  font-weight: 700;
+  display: inline-flex;
+  align-items: center;
+  gap: .5rem;
+  min-height: 2rem;
+  padding: 0 .15rem;
+  font-size: 1.075rem;
+  font-weight: 650;
+  line-height: 1.4;
+}
+
+.kg3-outline-topics {
+  display: flex;
+  align-items: baseline;
+  gap: .55rem;
+  margin: .12rem 0 .55rem;
+}
+
+.kg3-outline-topics > span { flex: none; }
+.kg3-outline-topics .km-chips { gap: .12rem .35rem; min-width: 0; }
+.kg3-outline-topics .km-chip {
+  gap: .07rem;
+  min-height: 1.5rem;
+  padding: 0 .18rem;
+  color: var(--km-sub);
+  font-family: var(--km-sans);
+  overflow-wrap: anywhere;
+}
+
+.kg3-outline-columns,
+.kg3-outline-post {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 5.4rem 3.9rem 3rem;
+  align-items: center;
+  gap: .3rem .8rem;
+}
+
+.kg3-outline-columns {
+  padding: .45rem .25rem;
+  border-block: 1px solid var(--km-border);
+  font-size: .7rem;
+  font-weight: 550;
+}
+
+.kg3-outline-columns span:nth-last-child(-n+2) { text-align: end; }
+.kg3-outline-post {
+  min-width: 0;
+  padding: .38rem .25rem;
+  border-bottom: 1px solid var(--km-border);
+}
+
+.kg3-outline-post .km-outline-item {
+  display: block;
+  min-width: 0;
+  min-height: 1.8rem;
+  padding: .1rem 0;
+  font-size: .875rem;
+  line-height: 1.48;
+  overflow-wrap: anywhere;
 }
 
 .km-outline-item:hover,
-.km-outline-item:focus-visible,
-.km-outline-item[aria-pressed="true"] {
-  color: var(--km-green);
-  background: var(--km-green-bg);
-  outline: none;
+.kg3-outline-link:hover,
+.kg3-outline-topics .km-chip:hover { text-decoration: underline; }
+
+.km-outline-item[aria-pressed="true"],
+.kg3-outline-topics .km-chip[aria-pressed="true"] {
+  color: var(--km-ink);
+  font-weight: 700;
+  background: var(--km-panel);
 }
 
-.kg3-outline-post {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 0.15rem 0.6rem;
+.kg3-outline-post .kg3-glyph { margin-inline-end: .45rem; }
+.kg3-outline-date,
+.kg3-outline-count,
+.kg3-outline-link {
+  color: var(--km-sub);
+  font-size: .75rem;
+  white-space: nowrap;
 }
 
-.kg3-outline-post time {
-  color: var(--km-muted);
-  font-family: var(--km-mono);
-  font-size: 0.6875rem;
+.kg3-outline-count { text-align: end; }
+.kg3-outline-count-label {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  clip-path: inset(50%);
+  overflow: hidden;
 }
 
 .kg3-outline-link {
-  color: var(--km-green);
-  font-size: 0.75rem;
-  font-weight: 600;
+  justify-self: end;
+  display: inline-flex;
+  align-items: center;
+  gap: .24rem;
+  min-height: 1.9rem;
+  border-radius: .2rem;
+  text-decoration: none;
 }
 
-.kg3-outline-note {
-  margin: 0.6rem 0 0.35rem;
-  color: var(--km-muted);
-  font-family: var(--km-mono);
-  font-size: 0.6875rem;
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
+.km-outline :is(button, a):focus-visible {
+  outline: 2px solid var(--km-green);
+  outline-offset: 2px;
+}
+
+@container document-index (max-width: 34rem) {
+  .kg3-outline-columns { display: none; }
+  .kg3-outline-documents { border-top: 1px solid var(--km-border); }
+  .kg3-outline-post {
+    grid-template-columns: minmax(0, 1fr) auto auto;
+    gap: .05rem .6rem;
+    padding-block: .5rem;
+  }
+  .kg3-outline-post .km-outline-item { grid-column: 1 / -1; }
+  .kg3-outline-count-label { position: static; width: auto; height: auto; margin-inline-end: .25em; clip-path: none; }
+}
+
+@media (pointer: coarse) {
+  .kg3-outline-link,
+  .kg3-outline-topics .km-chip { min-height: 2.75rem; }
 }
 
 @keyframes kg3-fade {
@@ -1793,6 +1896,27 @@ html.has-km-dialog {
 
   .km-dialog-hint {
     display: none;
+  }
+
+  .km-surface[data-variant="explorer"][data-view="list"] .km-surface-body {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: minmax(0, 1fr);
+    overflow: hidden;
+  }
+
+  .km-surface[data-view="list"][data-mode="overview"] .km-inspector {
+    display: none;
+  }
+
+  .km-surface[data-variant="explorer"][data-view="list"][data-mode="detail"] .km-surface-body {
+    grid-template-rows: minmax(0, 3fr) minmax(0, 2fr);
+  }
+
+  .km-surface[data-view="list"] .km-dialog-list,
+  .km-surface[data-view="list"] .km-inspector {
+    overflow: auto;
+    overscroll-behavior: contain;
+    padding-inline: .85rem;
   }
 }
 

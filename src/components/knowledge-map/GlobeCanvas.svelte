@@ -6,6 +6,7 @@
   import { onDestroy } from "svelte";
   import {
     COARSE_HIT,
+    classifyGlobe,
     computeGlobeScene,
     haloOpacity,
     HIT,
@@ -13,7 +14,6 @@
     linkOpacity,
     navigateDomains,
     nodeOpacity,
-    PREVIEW_DEPTH,
   } from "../../lib/graph/globe-scene.mjs";
   import { DRIFT_PX } from "../../lib/graph/motion.mjs";
   import { createMotionDriver } from "../../lib/graph/motion-driver.mjs";
@@ -53,8 +53,9 @@
   let root = $state(null);
   let previousSides = new Map();
 
+  const classification = $derived(classifyGlobe(graph, focusId, currentId));
   const scene = $derived(
-    computeGlobeScene({ graph, layout, view, camera, variant, focusId, depth: PREVIEW_DEPTH, density, starId, currentId, hiddenDomain, previousSides }),
+    computeGlobeScene({ graph, layout, view, camera, variant, classification, density, starId, currentId, hiddenDomain, previousSides }),
   );
   const animate = $derived(motion && interactive);
   const roving = $derived(rovingId && graph.domainByKey.has(rovingId) ? rovingId : graph.domains.find((domain) => domain.id !== hiddenDomain)?.key ?? null);

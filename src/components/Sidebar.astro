@@ -1,9 +1,16 @@
 ---
 import KnowledgeGraph from "./KnowledgeGraph.astro";
+import ArticleContents from "./ArticleContents.astro";
+import type { MarkdownHeading } from "@astrojs/markdown-remark";
+interface Props {
+  headings?: MarkdownHeading[];
+}
+const { headings } = Astro.props;
 ---
 
-<aside id="knowledge-rail" class="knowledge-rail" aria-label="지식 지도" data-drawer-inert>
+<aside id="knowledge-rail" class="knowledge-rail" aria-label={headings ? "글 탐색" : "지식 지도"} data-drawer-inert>
   <div class="knowledge-rail__inner">
+    {headings && <ArticleContents {headings} />}
     <KnowledgeGraph variant="rail" />
   </div>
 </aside>

@@ -52,6 +52,19 @@ test("an editorial screenshot keeps its published path, caption and source witho
   assert.equal(programScreenFigure({ ...image, external: { url: "https://elsewhere.org/media/programs/editor.webp" } }), undefined);
 });
 
+test("program images link to their registered credit and locally drawn diagrams credit the author", () => {
+  const makeImage = (path, caption) => ({
+    type: "external",
+    external: { url: "https://blog.namuori.net/media/programs/" + path },
+    caption: [{ plain_text: caption }],
+  });
+  const screenshot = programScreenFigure(makeImage("chrome-console.webp", "크롬 개발자 도구."));
+  assert.match(screenshot, /rel="license" href="https:\/\/creativecommons.org\/licenses\/by\/4.0\/"/);
+  assert.match(screenshot, /자료 원문<\/a>/);
+  const diagram = programScreenFigure(makeImage("diagnostics/update-worker-recovery-checks.webp", "정지 판정. 그림 나무오리"));
+  assert.match(diagram, /<figcaption>정지 판정\. 그림 나무오리<\/figcaption>/);
+});
+
 const notionPage = {
   id: "37ddcd44-779f-81ca-b0c8-ff017ae62cc1",
   properties: {

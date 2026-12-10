@@ -27,7 +27,7 @@ function rule(css, selector) {
 
 test("the shell is profile rail · reading column · knowledge rail, with a skip link", async () => {
   const base = await read("src/layouts/Base.astro");
-  const order = ['class="skip-link"', "<TopBar />", '<div class="site-shell">', "<ProfileRail />", '<div class="content-column" data-drawer-inert>', '<main id="main"', '<div class="km-compact-slot">', '<footer class="site-footer">', "<Sidebar />"].map(
+  const order = ['class="skip-link"', "<TopBar />", '<div class="site-shell">', "<ProfileRail />", '<div class="content-column" data-drawer-inert>', '<main id="main"', '<div class="km-compact-slot">', '<footer class="site-footer">', "<Sidebar {headings} />"].map(
     (marker) => base.indexOf(marker),
   );
 
@@ -65,7 +65,7 @@ test("the left rail shows the Notion profile, search, navigation, categories, li
 test("the right rail is the knowledge map; phones get a header and a drawer", async () => {
   const [sidebar, topBar, theme] = await Promise.all([read("src/components/Sidebar.astro"), read("src/components/TopBar.astro"), read("static/js/theme.js")]);
 
-  assert.match(sidebar, /<aside id="knowledge-rail" class="knowledge-rail" aria-label="지식 지도" data-drawer-inert>/);
+  assert.match(sidebar, /<aside id="knowledge-rail" class="knowledge-rail" aria-label=\{headings \? "글 탐색" : "지식 지도"\} data-drawer-inert>/);
   assert.match(sidebar, /<KnowledgeGraph variant="rail" \/>/);
   assert.match(topBar, /aria-controls="profile-rail"/);
   assert.match(topBar, /data-theme-toggle/);

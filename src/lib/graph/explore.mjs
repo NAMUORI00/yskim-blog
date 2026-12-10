@@ -75,7 +75,7 @@ export function announce(graph, before, after) {
 
 /* ── transitions: bring forward → unfold, fold → back home ───── */
 
-export const TRANSITION_MS = { forward: 480, unfold: 640, fold: 520, home: 760, switchFold: 380, switchForward: 520 };
+export const TRANSITION_MS = { forward: 110, unfold: 260, fold: 150, home: 230, switchFold: 120, switchForward: 110 };
 
 function easeInOut(t) {
   return t < 0.5 ? 4 * t * t * t : 1 - (-2 * t + 2) ** 3 / 2;
@@ -103,6 +103,7 @@ export class ExploreView {
     this.moved = false;
     this.target = target;
     this.stop = null;
+    this.finishTransition = null;
   }
 
   snapshot() {
@@ -114,12 +115,13 @@ export class ExploreView {
   }
 
   emit() {
-    this.onChange(this.snapshot());
+    if (this.active) this.onChange(this.snapshot());
   }
 
   halt() {
     this.stop?.();
     this.stop = null;
+    this.finishTransition = null;
     this.running = false;
   }
 
@@ -151,12 +153,15 @@ export class ExploreView {
       this.emit();
       return;
     }
-    if (!this.canAnimate() || !this.active) {
+    const applyRemaining = () => {
       for (const step of steps.slice(index)) {
-        if (step.kind === "camera") this.camera = { ...step.to };
+        if (step.kind === "camera") this.camera = { ...(step.exact ?? step.to) };
         if (step.kind === "unfold") this.unfold = step.to;
         if (step.kind === "show") this.shown = step.domain;
       }
+    };
+    if (!this.canAnimate() || !this.active) {
+      applyRemaining();
       this.emit();
       return;
     }
@@ -166,6 +171,7 @@ export class ExploreView {
       unsubscribe?.();
       unsubscribe = null;
       if (this.stop === cancel) this.stop = null;
+      this.finishTransition = null;
       this.running = false;
       this.emit();
     };
@@ -201,6 +207,10 @@ export class ExploreView {
       this.emit();
     });
     this.stop = cancel;
+    this.finishTransition = () => {
+      applyRemaining();
+      finish();
+    };
     this.emit();
   }
 
@@ -273,11 +283,15 @@ export class ExploreView {
   }
 
   setActive(active) {
+    if (active === this.active) return;
     this.active = active;
+    if (active) this.emit();
+    else this.finishTransition?.();
   }
 
   setReduced(reduced) {
     this.reduced = reduced;
+    if (reduced) this.finishTransition?.();
   }
 
   destroy() {

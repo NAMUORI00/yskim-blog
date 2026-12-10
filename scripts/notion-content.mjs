@@ -795,9 +795,11 @@ export function programScreenFigure(image) {
     return href && /^https?:\/\//i.test(href) ? `<a href="${escapeHtmlAttribute(href)}">${text}</a>` : text;
   }).join("");
   const size = credit ? ` width="${credit.width}" height="${credit.height}"` : "";
-  const sourceLink = credit && !parts.some((part) => part.href || part.text?.link?.url)
+  const sourceLink = credit && !path.startsWith("/media/programs/diagnostics/") && !parts.some((part) => part.href || part.text?.link?.url)
     ? ` <a href="${escapeHtmlAttribute(credit.source)}">자료 원문</a>` : "";
-  return `<figure class="program-screen"><a href="${path}" aria-label="그림 크게 보기"><img src="${path}"${size} loading="lazy" decoding="async" alt="${escapeHtmlAttribute(credit?.alt || description)}"></a><figcaption>${caption}${sourceLink}</figcaption></figure>`;
+  const licenseLink = credit?.licenseUrl
+    ? ` <a rel="license" href="${escapeHtmlAttribute(credit.licenseUrl)}">${escapeHtmlAttribute(credit.licenseLabel)}</a>` : "";
+  return `<figure class="program-screen"><a href="${path}" aria-label="그림 크게 보기"><img src="${path}"${size} loading="lazy" decoding="async" alt="${escapeHtmlAttribute(credit?.alt || description)}"></a><figcaption>${caption}${sourceLink}${licenseLink}</figcaption></figure>`;
 }
 
 function captionHtml(caption) {

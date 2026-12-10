@@ -8,6 +8,7 @@ import Sidebar from "../components/Sidebar.astro";
 import KnowledgeGraph from "../components/KnowledgeGraph.astro";
 import BackToTop from "../components/BackToTop.svelte";
 import "../styles/enhance.css";
+import type { MarkdownHeading } from "@astrojs/markdown-remark";
 
 export interface Props {
   title?: string;
@@ -21,9 +22,10 @@ export interface Props {
   isHome?: boolean;
   breadcrumb?: { name: string; item: string }[];
   math?: boolean;
+  headings?: MarkdownHeading[];
 }
 
-const { math = false, ...seo } = Astro.props;
+const { math = false, headings, ...seo } = Astro.props;
 const rss = new URL("/index.xml", SITE.url).href;
 const githubUrl = `https://github.com/${SITE.github}`;
 const pages = await getCollection("pages", (page) => !page.data.draft);
@@ -147,7 +149,7 @@ const footerPages = footerPageSlugs
           </div>
         </footer>
       </div>
-      <Sidebar />
+      <Sidebar {headings} />
     </div>
     <div class="drawer-scrim" data-drawer-scrim hidden></div>
     <BackToTop client:idle />

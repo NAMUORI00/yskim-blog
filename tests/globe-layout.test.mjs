@@ -20,7 +20,7 @@ import {
   RAIL_WIDTHS,
   toCamera,
 } from "../src/lib/graph/globe-layout.mjs";
-import { CANVAS_PADDING, computeGlobeScene, navigateDomains } from "../src/lib/graph/globe-scene.mjs";
+import { CANVAS_PADDING, classifyGlobe, computeGlobeScene, navigateDomains } from "../src/lib/graph/globe-scene.mjs";
 import { buildMotionModel, motionFrame, nodeDrift } from "../src/lib/graph/motion.mjs";
 import { buildTaxonomy } from "../src/lib/taxonomy.mjs";
 
@@ -195,6 +195,22 @@ test("the current article is marked without a halo, and previews dim the rest", 
   assert.equal(preview.states.get("post:1-0"), "near");
   assert.ok(preview.links.some((link) => link.tier === "near"));
   assert.ok(preview.links.some((link) => link.tier === "dim"));
+});
+
+test("rotating a focused globe reuses the same connections and projects their new positions", () => {
+  const graph = blog();
+  const layout = layoutGlobe(graph);
+  const focusId = "category:일기";
+  const currentId = "post:0-0";
+  const input = { graph, layout, view: railView(layout), variant: "rail", currentId };
+  const camera = defaultCamera(layout);
+  const classification = classifyGlobe(graph, focusId, currentId);
+  const first = computeGlobeScene({ ...input, camera, classification });
+  const turned = { ...camera, yaw: camera.yaw + 0.7 };
+  const second = computeGlobeScene({ ...input, camera: turned, classification });
+
+  assert.notDeepEqual(first.points.get(currentId), second.points.get(currentId));
+  assert.deepEqual(second, computeGlobeScene({ ...input, camera: turned, focusId }));
 });
 
 test("a category neighbourhood covers its posts and topics", () => {

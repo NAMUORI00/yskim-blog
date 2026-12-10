@@ -276,7 +276,7 @@ export function createMotionDriver({ onSignal = () => {}, onRunning = () => {} }
     lastDraw = now;
     step(dt);
     // Camera input can already have painted the projected scene for this frame.
-    if (now - lastSceneDraw >= FRAME_MS + 2) draw();
+    if ((input.variant === "rail" && input.moving) || now - lastSceneDraw >= FRAME_MS + 2) draw();
   }
 
   function requestGlow() {
@@ -327,7 +327,8 @@ export function createMotionDriver({ onSignal = () => {}, onRunning = () => {} }
         }
       }
       if (membershipChanged) lineCache = new WeakMap();
-      if (stopFrames) {
+      // A live rail camera paints nodes, hit areas and lines together on its next animation frame.
+      if (stopFrames && !(next.variant === "rail" && next.moving && !membershipChanged)) {
         draw();
         lastSceneDraw = performance.now();
       }

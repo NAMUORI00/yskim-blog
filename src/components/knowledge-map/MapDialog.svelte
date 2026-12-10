@@ -19,6 +19,7 @@
   let view = $state("space");
   let downOnBackdrop = false;
   const overview = $derived(explore.mode === "overview");
+  const documentCount = $derived(data.graph.nodes.filter((node) => node.kind === "post").length);
 
   onMount(() => {
     document.documentElement.classList.add("has-km-dialog");
@@ -63,8 +64,8 @@
     <header class="kg3-dialog-head">
       <div>
         <p class="km-kicker">Knowledge Map</p>
-        <h2 id={titleId} class="kg3-dialog-title">지식 지도</h2>
-        <p id={descId} class="kg3-dialog-desc">카테고리를 고르면 그 안의 주제와 글이 층으로 펼쳐집니다.</p>
+        <h2 id={titleId} class="kg3-dialog-title">{view === "list" ? "문서 색인" : "지식 지도"}</h2>
+        <p id={descId} class="kg3-dialog-desc">{view === "list" ? "제목을 누르면 글의 요약과 본문 링크로 이어진 글을 볼 수 있습니다." : "카테고리를 고르면 그 안의 주제와 글이 층으로 펼쳐집니다."}</p>
       </div>
       <button bind:this={closeButton} type="button" class="km-dialog-close" aria-label="닫기" title="닫기" onclick={close}>
         <svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><path d="M4 4l8 8M12 4l-8 8" /></svg>
@@ -75,7 +76,11 @@
         <button type="button" aria-pressed={view === "space"} onclick={() => (view = "space")}>공간</button>
         <button type="button" aria-pressed={view === "list"} onclick={() => (view = "list")}>목록</button>
       </div>
-      <MotionToggle {motion} onChange={onMotion} />
+      {#if view === "space"}
+        <MotionToggle {motion} onChange={onMotion} />
+      {:else}
+        <p class="km-index-counts">카테고리 {data.graph.domains.length}개 <span aria-hidden="true">/</span> 문서 {documentCount}편</p>
+      {/if}
       {#if view === "space" && overview}
         <div class="km-tools">
           <button type="button" class="km-tool" aria-label="왼쪽으로 돌리기" title="왼쪽으로 돌리기" onclick={() => surface?.rotate(-ROTATE_STEP)}>

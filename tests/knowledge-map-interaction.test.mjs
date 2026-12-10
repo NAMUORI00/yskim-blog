@@ -151,6 +151,47 @@ test("reduced motion and hidden maps change views at once, without frames", () =
   }
 });
 
+test("a covered or list-view map stops immediately and paints the latest choice when visible", () => {
+  const { clock, view, states, layout } = viewWith();
+  view.setTarget("개발");
+  clock.advance(48);
+  const draws = states.length;
+  view.setActive(false);
+  assert.equal(clock.size, 0);
+  assert.equal(view.unfold, 1);
+  view.setTarget(null);
+  view.setTarget("일기");
+  clock.advance(700);
+  assert.equal(states.length, draws, "changes on the hidden surface should not render");
+  view.setActive(true);
+  assert.equal(states.length, draws + 1);
+  assert.equal(states.at(-1).shown, "일기");
+  assert.deepEqual(view.camera, forwardCamera(layout, "일기"));
+  assert.equal(clock.size, 0);
+});
+
+test("rapid re-selection and Back finish at the last target without orphaned frame subscriptions", () => {
+  const { clock, view, layout } = viewWith();
+  view.setTarget("개발");
+  clock.advance(TRANSITION_MS.forward + 96);
+  assert.ok(view.unfold > 0 && view.unfold < 1);
+  view.setTarget("일기");
+  clock.advance(48);
+  view.setTarget(null);
+  clock.advance(600);
+  assert.equal(view.shown, null);
+  assert.equal(view.unfold, 0);
+  assert.deepEqual(view.camera, homeCamera(layout));
+  assert.equal(clock.size, 0);
+
+  view.setTarget("일기");
+  clock.advance(48);
+  view.setReduced(true);
+  assert.equal(view.shown, "일기");
+  assert.equal(view.unfold, 1);
+  assert.equal(clock.size, 0);
+});
+
 test("the rail's first view settles with one short turn that a home sync does not cancel", () => {
   const { layout, clock, view } = viewWith({ intro: true });
   const home = homeCamera(layout);

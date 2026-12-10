@@ -1,4 +1,6 @@
 <script>
+  import { tick } from "svelte";
+
   // The map's reading panel: the same content as the picture, as text — so the
   // map works without seeing it. The first line says how you are looking:
   // preview (pointer/keyboard, may change), pinned (stays until unpinned), or an
@@ -11,6 +13,7 @@
     pinnedId = null,
     context = null,
     currentId = null,
+    listView = false,
     onPick = () => {},
     onOpenDomain = () => {},
     onUnpin = () => {},
@@ -25,6 +28,7 @@
 
   const domainOf = (item) => graph.domainById.get(item.domain) ?? null;
   const posts = (ids) => ids.map((id) => graph.byId.get(id)).filter(Boolean);
+  let documentTitle = $state(null);
 
   /** Other categories that share at least one topic with `domain`, most shared first. */
   function sharedCategories(domain) {
@@ -44,6 +48,22 @@
     const out = links.filter((link) => link.relation === "linked" && link.source === post.id).map((link) => graph.byId.get(link.target));
     const into = links.filter((link) => link.relation === "linked" && link.target === post.id).map((link) => graph.byId.get(link.source));
     return { out: out.filter(Boolean), into: into.filter(Boolean) };
+  }
+
+  function documentLinks(post) {
+    const { out, into } = linkedPosts(post);
+    const outgoing = new Set(out.map((item) => item.id));
+    const incoming = new Set(into.map((item) => item.id));
+    return [...out, ...into.filter((item) => !outgoing.has(item.id))].map((item) => ({
+      post: item,
+      direction: outgoing.has(item.id) ? (incoming.has(item.id) ? "서로 연결" : "이 글에서 연결") : "이 글로 연결",
+    }));
+  }
+
+  async function selectDocument(id) {
+    onPick(id);
+    await tick();
+    documentTitle?.focus();
   }
 
   function topicPostsIn(topic, domain) {
@@ -116,7 +136,60 @@
   </section>
 {/snippet}
 
-{#if mode === "overview" || !opened}
+{#if listView && node?.kind === "post"}
+  {@const categories = node.categories.map((id) => graph.domainById.get(id)).filter(Boolean)}
+  {@const tags = posts(node.topics)}
+  {@const links = documentLinks(node)}
+  <section class="km-detail document-panel" aria-label={node.title} data-focus="node" data-kind="post" data-mode={pinnedId === node.id ? "pinned" : "preview"}>
+    <header>
+      {#if pinnedId === node.id}
+        {@render modeRow("pinned", "")}
+      {/if}
+      <h3 class="document-title" tabindex="-1" bind:this={documentTitle}>{node.title}</h3>
+      {#if node.id === currentId}<span class="document-current">지금 읽는 글</span>{/if}
+    </header>
+    <dl class="document-meta">
+      {#if node.date}<dt>발행일</dt><dd><time datetime={node.date}>{node.date}</time></dd>{/if}
+      {#if categories.length}
+        <dt>분류</dt>
+        <dd class="document-values">{#each categories as category (category.id)}
+          <button type="button" onclick={() => onOpenDomain(category.id)}>{category.label}</button>
+        {/each}</dd>
+      {/if}
+      {#if tags.length}
+        <dt>태그</dt>
+        <dd class="document-values">{#each tags as tag (tag.id)}
+          <button type="button" onclick={() => onPick(tag.id)}>#{tag.label}</button>
+        {/each}</dd>
+      {/if}
+    </dl>
+    {#if node.summary}<p class="document-summary">{node.summary}</p>{/if}
+    <a class="km-locate document-original" href={node.url} aria-current={node.id === currentId ? "page" : undefined}>원문 읽기 <span aria-hidden="true">↗</span></a>
+    <section class="document-links">
+      <h4>본문 연결 <span>{links.length}편</span></h4>
+      {#if links.length}
+        <ul>
+          {#each links as item (item.post.id)}
+            <li>
+              <button class="document-target" type="button" onclick={() => selectDocument(item.post.id)}>
+                <span>{item.post.title}</span>
+                <small>{item.direction}</small>
+              </button>
+              <a class="document-jump" href={item.post.url} aria-label={item.post.title + " 원문 읽기"}><span aria-hidden="true">↗</span></a>
+            </li>
+          {/each}
+        </ul>
+      {:else}
+        <p>본문 링크로 이어진 글이 없습니다.</p>
+      {/if}
+    </section>
+  </section>
+{:else if listView && !node && !focusDomain && !opened}
+  <section class="km-detail document-empty" aria-label="문서 상세" data-focus="overview">
+    <h3>목록에서 글을 선택하세요</h3>
+    <p>발행일과 태그, 본문 링크로 이어진 글을 여기에서 볼 수 있습니다.</p>
+  </section>
+{:else if mode === "overview" || !opened}
   {#if node}
     {@const domain = domainOf(node)}
     <section class="km-detail kg3-detail" aria-label={node.title} data-focus="node" data-mode="preview">
@@ -229,3 +302,29 @@
 {:else}
   {@render categoryView(opened, pinnedId && pinnedId === focusId ? "pinned" : "open")}
 {/if}
+
+<style>
+  .document-panel { display: grid; align-content: start; gap: 1rem; min-width: 0; }
+  .document-panel header { display: grid; gap: .55rem; }
+  .document-title, .document-empty h3 { margin: 0; color: var(--km-ink); line-height: 1.45; overflow-wrap: anywhere; }
+  .document-title { font-size: 1.12rem; font-weight: 650; }
+  .document-title:focus-visible, .document-panel button:focus-visible, .document-panel a:focus-visible { outline: 2px solid var(--km-green); outline-offset: 2px; }
+  .document-meta { display: grid; grid-template-columns: max-content minmax(0, 1fr); align-items: baseline; gap: .45rem .85rem; margin: 0; font-size: .8rem; }
+  .document-meta dt, .document-current { color: var(--km-muted); font-size: .75rem; }
+  .document-meta dd { margin: 0; color: var(--km-ink); }
+  .document-meta time { font-variant-numeric: tabular-nums; }
+  .document-values { display: flex; flex-wrap: wrap; gap: .15rem .65rem; }
+  .document-values button, .document-target { appearance: none; min-width: 0; padding: 0; border: 0; color: var(--km-green); background: transparent; text-align: start; overflow-wrap: anywhere; font: inherit; cursor: pointer; }
+  .document-values button:hover, .document-target:hover span { text-decoration: underline; text-underline-offset: .18em; }
+  .document-summary, .document-empty p, .document-links p { color: var(--km-sub); font-size: .85rem; line-height: 1.7; }
+  .document-original { min-height: 2.1rem; padding: .2rem .7rem; border: 1px solid var(--km-green); border-radius: .3rem; }
+  .document-links { border-top: 1px solid var(--km-border); padding-top: .85rem; }
+  .document-links h4 { margin: 0 0 .5rem; color: var(--km-ink); font-size: .87rem; }
+  .document-links h4 span, .document-target small { color: var(--km-muted); font-size: .74rem; font-weight: 400; }
+  .document-links ul { margin: 0; padding: 0; list-style: none; }
+  .document-links li { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: start; gap: .4rem; padding-block: .45rem; border-bottom: 1px solid var(--km-border); }
+  .document-target { display: grid; gap: .1rem; color: var(--km-ink); font-size: .84rem; line-height: 1.5; }
+  .document-jump { display: grid; place-content: center; min-width: 2rem; min-height: 2rem; color: var(--km-green); text-decoration: none; }
+  .document-empty { align-content: start; gap: .45rem; }
+  .document-empty h3 { font-size: 1rem; }
+</style>

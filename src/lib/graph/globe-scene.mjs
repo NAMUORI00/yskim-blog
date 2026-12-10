@@ -67,6 +67,22 @@ export function nodeLabelWidth(node, fontSize) {
   return estimateTextWidth(node.kind === "topic" ? `#${node.label}` : node.label, fontSize, node.kind === "topic", false) + 8;
 }
 
+// Camera movement changes the endpoints on screen, not which articles are connected.
+export function classifyGlobe(graph, focusId, currentId, depth = PREVIEW_DEPTH) {
+  const hood = neighborhood(graph, focusId, depth);
+  const currentDomain = graph.byId.get(currentId)?.domain ?? null;
+  const states = new Map(graph.nodes.map((node) => [node.id, nodeState(node, hood, currentId)]));
+  const domainStates = new Map(graph.domains.map((domain) => [domain.id, domainState(domain, hood, currentDomain)]));
+  const links = graph.links.map(({ key, source, target, relation }) => {
+    const hop = hood?.links.get(key);
+    const tier = !hood ? "idle" : hop === 1 ? "near" : hop !== undefined ? "far" : "dim";
+    const cross = graph.byId.get(source).domain !== graph.byId.get(target).domain;
+    return { key, source, target, relation, tier, cross };
+  });
+  if (hood) links.sort((a, b) => TIER_ORDER.indexOf(a.tier) - TIER_ORDER.indexOf(b.tier));
+  return { hood, states, domainStates, links };
+}
+
 /**
  * @param input.graph indexed graph (only the stars to draw)
  * @param input.focusId previewed/opened category key or a star id
@@ -89,9 +105,9 @@ export function computeGlobeScene(input) {
     hiddenDomain = null,
     previousSides,
   } = input;
-  const hood = neighborhood(graph, focusId, depth);
+  const classification = input.classification ?? classifyGlobe(graph, focusId, currentId, depth);
+  const { hood, states, domainStates } = classification;
   const grow = Math.pow(camera.zoom, 0.4) * DOT_SCALE[variant];
-  const currentDomain = currentId ? graph.byId.get(currentId)?.domain ?? null : null;
 
   const points = new Map();
   const project = frameProjection(view, camera, layout);
@@ -105,22 +121,15 @@ export function computeGlobeScene(input) {
   const order = [...points.keys()].sort((a, b) => points.get(b).depth - points.get(a).depth || (a < b ? -1 : a > b ? 1 : 0));
   const rank = new Map(order.map((id, index) => [id, index]));
   const behind = order.filter((id) => points.get(id).depth > CAMERA_DISTANCE).length;
-  const states = new Map(graph.nodes.map((node) => [node.id, nodeState(node, hood, currentId)]));
-
-  const links = graph.links
-    .flatMap((link) => {
-      const a = points.get(link.source);
-      const b = points.get(link.target);
-      if (!a || !b) return [];
-      const hop = hood?.links.get(link.key);
-      const tier = !hood ? "idle" : hop === 1 ? "near" : hop !== undefined ? "far" : "dim";
-      const cross = graph.byId.get(link.source).domain !== graph.byId.get(link.target).domain;
-      return [{ key: link.key, source: link.source, target: link.target, relation: link.relation, tier, cross, a, b }];
-    })
-    .sort((left, right) => TIER_ORDER.indexOf(left.tier) - TIER_ORDER.indexOf(right.tier));
+  const links = [];
+  for (const { key, source, target, relation, tier, cross } of classification.links) {
+    const a = points.get(source);
+    const b = points.get(target);
+    if (a && b) links.push({ key, source, target, relation, tier, cross, a, b });
+  }
 
   const domains = projectDomains(graph, layout, view, camera)
-    .map(({ domain, point, r }) => ({ domain, x: point.x, y: point.y, r: r * 1.15 + 6 * grow, fog: point.fog, depth: point.depth, state: domainState(domain, hood, currentDomain) }))
+    .map(({ domain, point, r }) => ({ domain, x: point.x, y: point.y, r: r * 1.15 + 6 * grow, fog: point.fog, depth: point.depth, state: domainStates.get(domain.id) }))
     .sort((a, b) => b.depth - a.depth);
 
   const core = { x: view.cx + camera.panX, y: view.cy + camera.panY, box: coreBox(view, camera) };

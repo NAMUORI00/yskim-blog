@@ -1,0 +1,41 @@
+---
+import type { MarkdownHeading } from "@astrojs/markdown-remark";
+interface Props {
+  headings: MarkdownHeading[];
+  inline?: boolean;
+}
+const { headings, inline = false } = Astro.props;
+const sections = headings.filter((heading) => heading.depth <= 3 && heading.slug && heading.text);
+const topDepth = Math.min(...sections.map((heading) => heading.depth));
+---
+
+{sections.length > 0 && (
+  <details class:list={["article-contents", { "article-contents--inline": inline }]} open={!inline}>
+    <summary>이 글의 목차</summary>
+    <nav aria-label="이 글의 목차">
+      <ol>
+        {sections.map(({ depth, slug, text }) => (
+          <li class:list={[{ nested: depth > topDepth }]}><a href={`#${slug}`}>{text}</a></li>
+        ))}
+      </ol>
+    </nav>
+  </details>
+)}
+
+<style>
+  .article-contents { flex: none; margin-bottom: 1.3rem; padding-bottom: 1rem; border-bottom: 1px solid var(--line); }
+  summary { width: fit-content; color: var(--text); cursor: pointer; font-size: .94rem; font-weight: 650; }
+  summary::marker { color: var(--muted); font-size: .75em; }
+  nav { max-height: 26dvh; margin-top: .65rem; overflow-y: auto; scrollbar-width: thin; }
+  ol { list-style: none; margin: 0; padding: 0; }
+  li { margin: 0; padding: 0; }
+  .nested { padding-inline-start: 1em; }
+  a { display: block; padding: .25rem .15rem; color: var(--sub); font-size: .84rem; line-height: 1.5; overflow-wrap: anywhere; text-decoration: none; }
+  a:hover, a:focus-visible { color: var(--accent); text-decoration: underline; text-underline-offset: .2em; }
+  .article-contents--inline { display: none; }
+  @media (max-width: 1180px) {
+    .article-contents--inline { display: block; margin: 0 0 1.5rem; padding: .6rem 0; }
+    nav { max-height: 42dvh; }
+    a { padding-block: .4rem; }
+  }
+</style>

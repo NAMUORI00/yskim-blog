@@ -64,6 +64,7 @@
   let dragging = $state(false);
   let gliding = $state(false);
   let coarse = $state(false);
+  let pageVisible = $state(true);
   let pending = $state(false);
   let orbitGuard = $state.raw(null);
   let pendingFocus = $state(null);
@@ -117,7 +118,13 @@
   );
 
   $effect(() => exploreView.setReduced(motion.reduced));
-  $effect(() => exploreView.setActive(active && viewMode === "space"));
+  $effect(() => {
+    const syncVisibility = () => (pageVisible = !document.hidden);
+    syncVisibility();
+    document.addEventListener("visibilitychange", syncVisibility);
+    return () => document.removeEventListener("visibilitychange", syncVisibility);
+  });
+  $effect(() => exploreView.setActive(active && pageVisible && viewMode === "space"));
   $effect(() => exploreView.setHome(home));
   $effect(() => exploreView.setTarget(explore.mode === "detail" ? explore.domain : null));
   $effect(() => () => exploreView.destroy());
@@ -148,7 +155,7 @@
   });
 
   $effect(() => {
-    if (!globeEl || !globeLive) return;
+    if (!globeEl || !globeLive || !active || !pageVisible || viewMode !== "space") return;
     const handle = attachOrbit(globeEl, {
       getCamera: () => viewState.camera,
       getView: () => globeView,
@@ -336,6 +343,7 @@
   bind:this={root}
   class="km-surface"
   data-variant={variant}
+  data-view={viewMode}
   data-mode={explore.mode}
   data-domain={explore.domain ?? undefined}
   data-return-pending={pending ? "true" : undefined}
@@ -387,7 +395,7 @@
             {rovingId}
             {moving}
             motion={motion.enabled}
-            paused={paused || globeHidden || !active || viewMode === "list"}
+            paused={paused || globeHidden || !active || !pageVisible || viewMode === "list"}
             {coarse}
             label={globeLabel}
             describedBy={hintId}
@@ -437,20 +445,23 @@
       <div class="kg3-foot"><MotionToggle {motion} onChange={onMotion} /></div>
     {/if}
 
-    <div class="km-inspector">
-      <MapPanel
-        {graph}
-        mode={explore.mode}
-        domainId={explore.domain}
-        {focus}
-        pinnedId={explore.pinnedId}
-        context={data.context}
-        {currentId}
-        onPick={overview ? pickInContext : pickItem}
-        onOpenDomain={(id) => open(id)}
-        onUnpin={unpin}
-      />
-    </div>
+    {#if variant !== "rail" || !data.context || !overview || focus.focusId}
+      <div class="km-inspector">
+        <MapPanel
+          {graph}
+          listView={viewMode === "list"}
+          mode={explore.mode}
+          domainId={explore.domain}
+          {focus}
+          pinnedId={explore.pinnedId}
+          context={data.context}
+          {currentId}
+          onPick={overview ? pickInContext : pickItem}
+          onOpenDomain={(id) => open(id)}
+          onUnpin={unpin}
+        />
+      </div>
+    {/if}
   </div>
   <p id={hintId} class="km-sr">{HINT_TEXT}{variant === "explorer" ? ` ${EXPLORER_HINT}` : ""}</p>
   <p class="km-sr" aria-live="polite">{announcement}</p>
