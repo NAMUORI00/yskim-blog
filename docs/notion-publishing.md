@@ -144,6 +144,10 @@ Posts DB columns:
 - `Slug`: URL slug and generated Markdown filename.
 - `PublishedAt`: publication date used for sorting and frontmatter.
 - `Category`: primary category used by archive URLs and the graph.
+- `하위 카테고리` (multi-select): the post's subdivisions inside its primary category.
+  For example, a game diary in `일상과 취미` can belong to both `일상 일기` and `게임 취미`.
+  It appears once in the parent archive and in each selected subdivision.
+  Existing `Tags` remain independent topics that can span categories.
 - `Tags`: tag list used by post metadata and the graph.
 - `Excerpt`: list-card and meta-description summary.
 - `Cover`: optional cover image.

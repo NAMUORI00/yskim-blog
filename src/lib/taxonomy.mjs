@@ -16,8 +16,14 @@ export function postUrl(slug) {
   return `/posts/${slug}/`;
 }
 
+// Keep each Notion option in a single URL and filesystem segment (for example, "CI/CD").
+function categorySlug(name) {
+  return slugifyTerm(name).normalize("NFC").replace(/[\\/:*?"<>|#%~.]|[\u0000-\u001f]/gu,
+    (character) => "~" + character.codePointAt(0).toString(16) + "~");
+}
+
 export function categoryUrl(name) {
-  return `/categories/${slugifyTerm(name)}/`;
+  return `/categories/${categorySlug(name)}/`;
 }
 
 export function tagUrl(name) {
@@ -25,11 +31,11 @@ export function tagUrl(name) {
 }
 
 /** Trim, drop empty values, and merge case/whitespace variants that share a URL. */
-export function cleanTerms(values) {
+export function cleanTerms(values, makeSlug = slugifyTerm) {
   const seen = new Map();
   for (const value of Array.isArray(values) ? values : []) {
     const label = String(value ?? "").trim().replace(/\s+/g, " ");
-    const slug = slugifyTerm(label);
+    const slug = makeSlug(label);
     if (slug && !seen.has(slug)) seen.set(slug, label);
   }
   return [...seen].map(([slug, label]) => ({ slug, label }));
@@ -120,7 +126,8 @@ export function buildTaxonomy(entries, { siteUrl = "" } = {}) {
   for (const entry of published) {
     const data = entryData(entry);
     if (bySlug.has(data.slug)) continue;
-    const categories = cleanTerms(data.categories);
+    const categories = cleanTerms(data.categories, categorySlug);
+    const children = cleanTerms(data.subcategories, categorySlug);
     const tags = cleanTerms(data.tags);
     const post = {
       slug: data.slug,
@@ -130,6 +137,7 @@ export function buildTaxonomy(entries, { siteUrl = "" } = {}) {
       cover: String(data.cover ?? ""),
       url: postUrl(data.slug),
       categoryIds: categories.length ? categories.map((item) => item.slug) : [UNCATEGORIZED_ID],
+      childCategories: [],
       tagIds: tags.map((item) => item.slug),
       notionId: compactNotionId(data.notion_id),
       body: typeof entry?.body === "string" ? entry.body : "",
@@ -139,10 +147,21 @@ export function buildTaxonomy(entries, { siteUrl = "" } = {}) {
     bySlug.set(post.slug, post);
 
     if (!categories.length && !categoryMap.has(UNCATEGORIZED_ID)) {
-      categoryMap.set(UNCATEGORIZED_ID, { id: UNCATEGORIZED_ID, slug: "", label: UNCATEGORIZED_LABEL, url: null, uncategorized: true, posts: [] });
+      categoryMap.set(UNCATEGORIZED_ID, { id: UNCATEGORIZED_ID, slug: "", label: UNCATEGORIZED_LABEL, url: null, uncategorized: true, posts: [], children: new Map() });
     }
     for (const item of categories) {
-      if (!categoryMap.has(item.slug)) categoryMap.set(item.slug, { id: item.slug, slug: item.slug, label: item.label, url: categoryUrl(item.label), posts: [] });
+      if (!categoryMap.has(item.slug)) {
+        categoryMap.set(item.slug, { id: item.slug, ...item, url: categoryUrl(item.label), posts: [], children: new Map() });
+      }
+      const parent = categoryMap.get(item.slug);
+      for (const child of children) {
+        if (!parent.children.has(child.slug)) {
+          parent.children.set(child.slug, { ...child, url: parent.url + "sub/" + child.slug + "/", posts: [] });
+        }
+        const group = parent.children.get(child.slug);
+        group.posts.push(post.slug);
+        post.childCategories.push({ slug: group.slug, label: group.label, url: group.url });
+      }
     }
     for (const id of post.categoryIds) categoryMap.get(id).posts.push(post.slug);
     for (const item of tags) {
@@ -153,7 +172,11 @@ export function buildTaxonomy(entries, { siteUrl = "" } = {}) {
 
   const summarize = (group) => ({ ...group, count: group.posts.length, latest: bySlug.get(group.posts[0])?.date ?? null });
   const categories = [...categoryMap.values()]
-    .map(summarize)
+    .map((category) => ({
+      ...summarize(category),
+      children: Array.from(category.children.values(), summarize)
+        .sort((a, b) => collator.compare(a.label, b.label)),
+    }))
     .sort((a, b) => Number(Boolean(a.uncategorized)) - Number(Boolean(b.uncategorized)) || collator.compare(a.label, b.label));
   const tags = [...tagMap.values()]
     .map((tag) => {
@@ -205,6 +228,12 @@ export function categoryTags(taxonomy, categoryId) {
     .sort((a, b) => b.count - a.count || collator.compare(a.tag.label, b.tag.label));
 }
 
+/** The parent's own membership includes posts filed directly and in any child. */
+export function categoryViews(category) {
+  if (!category?.children.length) return [];
+  return [{ slug: "", label: "전체", url: category.url, posts: category.posts }, ...category.children];
+}
+
 /**
  * Posts that share tags, the category, or a body link with `slug`. The score is
  * only an ordering; readers see the reasons, never the number.
@@ -248,4 +277,12 @@ export function paginate(items, pageSize = POSTS_PER_PAGE) {
 /** `/posts/` → page 1, `/posts/page/2/` → page 2 (single-segment post URLs stay free). */
 export function pageHref(base, page) {
   return page <= 1 ? base : `${base}page/${page}/`;
+}
+
+/** Up to seven positions, including the first and last page. Null marks a gap. */
+export function pageWindow(page, pages) {
+  if (pages <= 7) return Array.from({ length: pages }, (_, index) => index + 1);
+  if (page <= 4) return [1, 2, 3, 4, 5, null, pages];
+  if (page >= pages - 3) return [1, null, pages - 4, pages - 3, pages - 2, pages - 1, pages];
+  return [1, null, page - 1, page, page + 1, null, pages];
 }

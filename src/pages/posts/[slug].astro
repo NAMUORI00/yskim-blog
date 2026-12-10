@@ -64,6 +64,12 @@ const breadcrumb = [
         <time datetime={dateStr}>{dateStr}</time>
         {categories.map((category) => <a href={category.url}>{category.label}</a>)}
       </p>
+      {post.childCategories.length > 0 && (
+        <nav class="facet-list" aria-label="하위 카테고리">
+          <span class="facet-list__label">하위 카테고리</span>
+          <ul>{post.childCategories.map((child) => <li><a href={child.url}>{child.label}</a></li>)}</ul>
+        </nav>
+      )}
       {tags.length > 0 && (
         <ul class="tags article-tags" aria-label="주제">
           {tags.map((tag) => <li><a href={tag.url}>#{tag.label}</a></li>)}

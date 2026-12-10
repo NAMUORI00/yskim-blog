@@ -1,5 +1,5 @@
 ---
-import { pageHref } from "../lib/taxonomy.mjs";
+import { pageHref, pageWindow } from "../lib/taxonomy.mjs";
 
 interface Props {
   /** List URL of page 1, e.g. `/posts/`. */
@@ -10,20 +10,22 @@ interface Props {
 }
 
 const { base, page, pages, label } = Astro.props;
-const numbers = Array.from({ length: pages }, (_, index) => index + 1);
+const numbers = pageWindow(page, pages);
 ---
 
 {pages > 1 && (
   <nav class="pagination" aria-label={`${label} 페이지`}>
     {page > 1 ? (
-      <a class="pagination__step" href={pageHref(base, page - 1)} rel="prev">
-        <span aria-hidden="true">‹</span> 이전
+      <a class="pagination__step" href={pageHref(base, page - 1)} rel="prev" aria-label="이전 페이지">
+        <span aria-hidden="true">‹</span><span class="pagination__step-label">이전</span>
       </a>
     ) : (
-      <span class="pagination__step" aria-disabled="true"><span aria-hidden="true">‹</span> 이전</span>
+      <span class="pagination__step" role="link" aria-disabled="true" aria-label="이전 페이지"><span aria-hidden="true">‹</span><span class="pagination__step-label">이전</span></span>
     )}
     <ol class="pagination__pages">
-      {numbers.map((number) => (
+      {numbers.map((number) => number === null ? (
+        <li class="pagination__gap" aria-hidden="true">…</li>
+      ) : (
         <li>
           {number === page ? (
             <a class="pagination__page is-active" href={pageHref(base, number)} aria-current="page" aria-label={`${number}페이지, 현재 페이지`}>{number}</a>
@@ -34,12 +36,11 @@ const numbers = Array.from({ length: pages }, (_, index) => index + 1);
       ))}
     </ol>
     {page < pages ? (
-      <a class="pagination__step" href={pageHref(base, page + 1)} rel="next">
-        다음 <span aria-hidden="true">›</span>
+      <a class="pagination__step" href={pageHref(base, page + 1)} rel="next" aria-label="다음 페이지">
+        <span class="pagination__step-label">다음</span><span aria-hidden="true">›</span>
       </a>
     ) : (
-      <span class="pagination__step" aria-disabled="true">다음 <span aria-hidden="true">›</span></span>
+      <span class="pagination__step" role="link" aria-disabled="true" aria-label="다음 페이지"><span class="pagination__step-label">다음</span><span aria-hidden="true">›</span></span>
     )}
-    <p class="pagination__status">{page} / {pages}</p>
   </nav>
 )}

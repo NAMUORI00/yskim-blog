@@ -55,11 +55,12 @@ export function listItems(taxonomy: Taxonomy, posts: TaxonomyPost[] = taxonomy.p
   });
 }
 
-type Facets = { label: string; items: { label: string; url: string | null; count: number }[] };
+type Facet = { label: string; url: string | null; count: number };
+type Facets = { label: string; items: (Facet & { children?: Facet[] })[] };
 
 /** Archive header chips: every category with its post count. */
 export function archiveFacets(taxonomy: Taxonomy): Facets {
-  return { label: "카테고리", items: taxonomy.categories.map((category) => ({ label: category.label, url: category.url, count: category.count })) };
+  return { label: "카테고리", items: taxonomy.categories.map(({ label, url, count, children }) => ({ label, url, count, children })) };
 }
 
 /** Category header chips: the topics its posts carry. */

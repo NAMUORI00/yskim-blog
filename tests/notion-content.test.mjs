@@ -117,6 +117,7 @@ test("maps Notion page properties to Hugo post metadata", () => {
     slug: "notion-publishing-smoke-test",
     date: "2026-06-12",
     category: "운영 노트",
+    subcategories: [],
     tags: ["notion", "workflow"],
     summary: "Notion CMS smoke test.",
     cover: "",
@@ -140,6 +141,7 @@ test("maps B-schema Posts DB columns to Hugo post metadata", () => {
       },
       PublishedAt: { type: "date", date: { start: "2026-07-06" } },
       Category: { type: "select", select: { name: "운영 노트" } },
+      "하위 카테고리": { type: "multi_select", multi_select: [{ name: "설치" }, { name: "장치 관리" }] },
       Tags: {
         type: "multi_select",
         multi_select: [{ name: "notion" }, { name: "schema" }],
@@ -167,12 +169,14 @@ test("maps B-schema Posts DB columns to Hugo post metadata", () => {
     slug: "b-schema-post",
     date: "2026-07-06",
     category: "운영 노트",
+    subcategories: ["설치", "장치 관리"],
     tags: ["notion", "schema"],
     summary: "B schema excerpt.",
     cover: "",
     canonical: "https://blog.namuori.net/posts/b-schema-post/",
     comments: false,
   });
+  assert.match(buildPostDocument(post, "Body."), /subcategories:\n  - "설치"\n  - "장치 관리"/);
 });
 
 test("renders Hugo frontmatter without allowing Markdown edits to become source of truth", () => {

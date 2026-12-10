@@ -7,6 +7,7 @@ interface Facet {
   label: string;
   url: string | null;
   count: number;
+  children?: { label: string; url: string | null; count: number }[];
 }
 
 interface Props {
@@ -19,20 +20,33 @@ interface Props {
   page: number;
   pages: number;
   facets?: { label: string; items: Facet[] };
+  views?: { label: string; url: string; posts: string[] }[];
+  parent?: { label: string; url: string };
   emptyText?: string;
 }
 
-const { kicker, title, description, total, posts, base, page, pages, facets, emptyText } = Astro.props;
+const { kicker, title, description, total, posts, base, page, pages, facets, views, parent, emptyText } = Astro.props;
+const groups = facets?.items.filter((item) => item.children?.length) ?? [];
 ---
 
 <section class="archive" aria-labelledby="archive-title">
   <header class="page-head">
-    <p class="eyebrow">{kicker}</p>
+    <p class="eyebrow">{parent ? <a href={parent.url}>{parent.label}</a> : kicker}</p>
     <h1 id="archive-title">{title}</h1>
     <p class="page-head__meta">
       글 {total}개{pages > 1 && <span>, {page} / {pages} 페이지</span>}
     </p>
     {description && <p class="page-head__desc">{description}</p>}
+    {views && views.length > 0 && (
+      <nav class="facet-list" aria-label="하위 카테고리">
+        <span class="facet-list__label">하위 카테고리</span>
+        <ul>
+          {views.map((view) => (
+            <li><a href={view.url} aria-current={view.url === base ? "true" : undefined}>{view.label} <b>{view.posts.length}</b></a></li>
+          ))}
+        </ul>
+      </nav>
+    )}
     {facets && facets.items.length > 0 && (
       <nav class="facet-list" aria-label={facets.label}>
         <span class="facet-list__label">{facets.label}</span>
@@ -48,6 +62,19 @@ const { kicker, title, description, total, posts, base, page, pages, facets, emp
           ))}
         </ul>
       </nav>
+    )}
+    {groups.length > 0 && (
+      <details class="archive-subcategories">
+        <summary>하위 카테고리 보기</summary>
+        <div class="archive-subcategories__groups">
+          {groups.map((group) => (
+            <nav class="facet-list" aria-label={`${group.label}의 하위 카테고리`}>
+              <a class="archive-subcategories__parent" href={group.url!}>{group.label}</a>
+              <ul>{group.children!.map((child) => <li><a href={child.url!}>{child.label} <b>{child.count}</b></a></li>)}</ul>
+            </nav>
+          ))}
+        </div>
+      </details>
     )}
   </header>
   <PostList posts={posts} emptyText={emptyText} />

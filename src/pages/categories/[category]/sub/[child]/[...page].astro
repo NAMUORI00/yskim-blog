@@ -1,0 +1,37 @@
+---
+import Base from "../../../../../layouts/Base.astro";
+import ArchiveView from "../../../../../components/ArchiveView.astro";
+import { getTaxonomy, listItems } from "../../../../../lib/posts";
+import { categoryViews, paginate } from "../../../../../lib/taxonomy.mjs";
+
+export async function getStaticPaths() {
+  const taxonomy = await getTaxonomy();
+  return taxonomy.categories.flatMap((category) => category.children.flatMap((child) => {
+    const pages = paginate(child.posts);
+    return pages.map((posts, index) => ({
+      params: { category: category.slug, child: child.slug, page: index ? `page/${index + 1}` : undefined },
+      props: { posts, page: index + 1, pages: pages.length },
+    }));
+  }));
+}
+
+const { posts, page, pages } = Astro.props;
+const taxonomy = await getTaxonomy();
+const category = taxonomy.categoryById.get(Astro.params.category!)!;
+const child = category.children.find((item) => item.slug === Astro.params.child)!;
+const title = `${child.label} · ${category.label}`;
+---
+
+<Base title={page > 1 ? `${title} (${page}페이지)` : title} description={title}>
+  <ArchiveView
+    kicker="Category"
+    parent={{ label: category.label, url: category.url! }}
+    title={child.label}
+    total={child.count}
+    posts={listItems(taxonomy, posts.map((slug) => taxonomy.bySlug.get(slug)!))}
+    base={child.url}
+    page={page}
+    pages={pages}
+    views={categoryViews(category)}
+  />
+</Base>

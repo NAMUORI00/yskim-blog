@@ -74,7 +74,8 @@ test("search keeps the same client index and query parameter", async () => {
   const search = await read("src/pages/search.astro");
 
   assert.match(search, /data-search-input/);
-  assert.match(search, /slug: post\.data\.slug/);
+  assert.match(search, /slug: post\.slug/);
+  assert.match(search, /subcategories: post\.childCategories\.map/);
   assert.match(search, /item\.slug/);
   assert.match(search, /params\.get\("q"\)/);
   assert.match(search, /index instanceof HTMLTemplateElement \? index\.content\.textContent : index\.textContent/);

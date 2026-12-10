@@ -878,10 +878,15 @@ html.theme-dark .theme-icon-moon {
 }
 
 .facet-list a:hover,
-.facet-list a:focus-visible {
+.facet-list a:focus-visible,
+.facet-list a[aria-current="true"] {
   color: var(--accent);
   background: var(--accent-soft);
   border-color: var(--accent);
+}
+
+.facet-list a[aria-current="true"] {
+  font-weight: 600;
 }
 
 .facet-list b {
@@ -889,6 +894,33 @@ html.theme-dark .theme-icon-moon {
   font-family: var(--font-mono);
   font-size: 0.6875rem;
   font-weight: 400;
+}
+
+.archive-subcategories summary {
+  width: fit-content;
+  color: var(--accent);
+  font-size: var(--font-sm);
+  cursor: pointer;
+}
+
+.archive-subcategories__groups {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 15rem), 1fr));
+  gap: 0.8rem 1rem;
+  padding-block: 0.65rem;
+}
+
+.archive-subcategories__groups .facet-list {
+  display: grid;
+  align-content: start;
+}
+
+.archive-subcategories__groups .archive-subcategories__parent {
+  width: fit-content;
+  padding: 0;
+  border: 0;
+  color: var(--heading);
+  font-weight: 600;
 }
 
 .primary-link,
@@ -1227,7 +1259,6 @@ a.post-card-category:hover {
 
 .pagination {
   display: flex;
-  flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
   gap: 0.65rem;
@@ -1240,7 +1271,7 @@ a.post-card-category:hover {
 
 .pagination__pages {
   display: flex;
-  flex-wrap: wrap;
+  align-items: center;
   gap: 0.25rem;
   margin: 0;
   padding: 0;
@@ -1269,6 +1300,11 @@ a.post-card-category:hover {
   font-family: var(--font-mono);
 }
 
+.pagination__gap {
+  color: var(--muted);
+  text-align: center;
+}
+
 a.pagination__step:hover,
 a.pagination__page:hover,
 .pagination__page.is-active {
@@ -1285,11 +1321,29 @@ a.pagination__page:hover,
   opacity: 0.4;
 }
 
-.pagination__status {
-  margin: 0;
-  color: var(--muted);
-  font-family: var(--font-mono);
-  font-size: 0.75rem;
+@media (max-width: 520px) {
+  .pagination {
+    gap: 0.2rem;
+    padding: 0.45rem 0.25rem;
+  }
+
+  .pagination__pages {
+    gap: 0.125rem;
+  }
+
+  .pagination__step,
+  .pagination__page {
+    min-width: 1.75rem;
+    padding-inline: 0.125rem;
+  }
+
+  .pagination__step {
+    font-size: 1.125rem;
+  }
+
+  .pagination__step-label {
+    display: none;
+  }
 }
 
 /* ── article ────────────────────────────────────────────────── */

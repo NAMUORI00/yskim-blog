@@ -22,6 +22,9 @@
 /categories/시스템·보안 /categories/시스템과-보안/ 301
 /categories/시스템·보안/ /categories/시스템과-보안/ 301
 /categories/시스템·보안/* /categories/시스템과-보안/:splat 301
-/categories/일상·회고 /categories/일상과-회고/ 301
-/categories/일상·회고/ /categories/일상과-회고/ 301
-/categories/일상·회고/* /categories/일상과-회고/:splat 301
+/categories/일상·회고 /categories/일상과-취미/ 301
+/categories/일상·회고/ /categories/일상과-취미/ 301
+/categories/일상·회고/* /categories/일상과-취미/:splat 301
+/categories/일상과-회고 /categories/일상과-취미/ 301
+/categories/일상과-회고/ /categories/일상과-취미/ 301
+/categories/일상과-회고/* /categories/일상과-취미/:splat 301

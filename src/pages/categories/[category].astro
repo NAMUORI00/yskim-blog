@@ -2,7 +2,7 @@
 import Base from "../../layouts/Base.astro";
 import ArchiveView from "../../components/ArchiveView.astro";
 import { categoryFacets, getTaxonomy, listItems } from "../../lib/posts";
-import { paginate } from "../../lib/taxonomy.mjs";
+import { categoryViews, paginate } from "../../lib/taxonomy.mjs";
 
 export async function getStaticPaths() {
   const taxonomy = await getTaxonomy();
@@ -27,5 +27,6 @@ const pages = paginate(category.posts.map((slug) => taxonomy.bySlug.get(slug)!))
     page={1}
     pages={pages.length}
     facets={categoryFacets(taxonomy, category.id)}
+    views={categoryViews(category)}
   />
 </Base>

@@ -1,17 +1,20 @@
 ---
 import Base from "../layouts/Base.astro";
 import { SITE, UI } from "../config";
-import { getPublishedPosts, postUrl } from "../lib/posts";
+import { getTaxonomy } from "../lib/posts";
+import { UNCATEGORIZED_ID } from "../lib/taxonomy.mjs";
 
-const posts = await getPublishedPosts();
+const taxonomy = await getTaxonomy();
+const posts = taxonomy.posts;
 const searchItems = posts.map((post) => ({
-  title: post.data.title,
-  slug: post.data.slug,
-  href: postUrl(post.data.slug),
-  summary: post.data.summary,
-  date: post.data.date.toISOString().slice(0, 10),
-  categories: post.data.categories,
-  tags: post.data.tags,
+  title: post.title,
+  slug: post.slug,
+  href: post.url,
+  summary: post.summary,
+  date: post.date.toISOString().slice(0, 10),
+  categories: post.categoryIds.filter((id) => id !== UNCATEGORIZED_ID).map((id) => taxonomy.categoryById.get(id)!.label),
+  subcategories: post.childCategories.map((child) => child.label),
+  tags: post.tagIds.map((id) => taxonomy.tagById.get(id)!.label),
 }));
 const searchIndex = JSON.stringify(searchItems);
 ---
@@ -26,7 +29,7 @@ const searchIndex = JSON.stringify(searchItems);
     <div class="search-panel">
       <label class="search-field">
         <span>검색어</span>
-        <input type="search" inputmode="search" autocomplete="off" placeholder="제목, 요약, 카테고리, 태그" data-search-input />
+        <input type="search" inputmode="search" autocomplete="off" placeholder="제목, 요약, 상위·하위 카테고리, 태그" data-search-input />
       </label>
       <noscript><p class="search-empty">검색은 JavaScript가 필요합니다. <a href="/posts/">모든 글</a>에서 찾아볼 수 있습니다.</p></noscript>
       <div class="search-results" data-search-results></div>
@@ -64,6 +67,7 @@ const searchIndex = JSON.stringify(searchItems);
           item.summary,
           item.date,
           ...(item.categories || []),
+          ...(item.subcategories || []),
           ...(item.tags || []),
         ].map(normalize).join(" ");
         return haystack.includes(query);
@@ -90,7 +94,9 @@ const searchIndex = JSON.stringify(searchItems);
 
           const meta = document.createElement("span");
           meta.className = "search-result-meta";
-          meta.textContent = [item.date, ...(item.categories || [])].filter(Boolean).join(", ");
+          const category = (item.categories || []).join(", ");
+          const children = (item.subcategories || []).join(", ");
+          meta.textContent = [item.date, [category, children].filter(Boolean).join(" › ")].filter(Boolean).join(" · ");
 
           const title = document.createElement("strong");
           title.textContent = item.title;

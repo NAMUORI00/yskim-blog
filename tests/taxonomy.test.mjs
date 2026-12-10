@@ -7,6 +7,7 @@ import {
   categoryTags,
   cleanTerms,
   extractPostLinks,
+  categoryViews,
   pageHref,
   paginate,
   POSTS_PER_PAGE,
@@ -15,8 +16,8 @@ import {
   UNCATEGORIZED_ID,
 } from "../src/lib/taxonomy.mjs";
 
-function entry(slug, { date = "2026-01-01", categories = ["노트"], tags = [], draft = false, body = "", title = slug, notion_id } = {}) {
-  return { id: `${slug}.md`, body, data: { slug, title, date: new Date(date), draft, categories, tags, summary: `${title} 요약`, cover: "", notion_id } };
+function entry(slug, { date = "2026-01-01", categories = ["노트"], subcategories = [], tags = [], draft = false, body = "", title = slug, notion_id } = {}) {
+  return { id: `${slug}.md`, body, data: { slug, title, date: new Date(date), draft, categories, subcategories, tags, summary: `${title} 요약`, cover: "", notion_id } };
 }
 
 test("slugs keep the existing URL rule (lowercase, whitespace to dashes)", () => {
@@ -161,4 +162,32 @@ test("pagination keeps five posts per page and page one at the list URL", () => 
   assert.equal(pageHref("/posts/", 1), "/posts/");
   assert.equal(pageHref("/posts/", 3), "/posts/page/3/");
   assert.equal(pageHref("/tags/astro/", 2), "/tags/astro/page/2/");
+});
+
+test("a parent collects direct and child posts once and children are scoped to each parent", () => {
+  const taxonomy = buildTaxonomy([
+    entry("direct", { categories: ["일상과 취미"], tags: ["게임"] }),
+    entry("both", { categories: ["일상과 취미"], subcategories: ["게임 취미", "일상 일기", "게임  취미"] }),
+    entry("game", { categories: ["일상과 취미"], subcategories: ["게임 취미"] }),
+    entry("outside", { categories: ["도구"], subcategories: ["게임 취미", "CI/CD"] }),
+    entry("private", { categories: ["도구"], subcategories: ["CI/CD"], draft: true }),
+    entry("legacy", { categories: ["기타"] }),
+  ]);
+
+  const life = taxonomy.categoryById.get("일상과-취미");
+  const views = categoryViews(life);
+  assert.deepEqual(views.map((v) => [v.label, v.posts]), [
+    ["전체", ["direct", "both", "game"]],
+    ["게임 취미", ["both", "game"]],
+    ["일상 일기", ["both"]],
+  ]);
+  const tools = taxonomy.categoryById.get("도구");
+  assert.equal(views[1].url, "/categories/일상과-취미/sub/게임-취미/");
+  assert.equal(tools.children.find((c) => c.label === "게임 취미").url, "/categories/도구/sub/게임-취미/");
+  const ci = tools.children.find((c) => c.label === "CI/CD");
+  assert.deepEqual(ci.posts, ["outside"]);
+  assert.equal(ci.url.split("/").filter(Boolean).length, 4);
+  assert.deepEqual(taxonomy.bySlug.get("both").childCategories.map((c) => c.label), ["게임 취미", "일상 일기"]);
+  assert.deepEqual(categoryViews(taxonomy.categoryById.get("기타")), []);
+  assert.deepEqual(taxonomy.bySlug.get("direct").childCategories, []);
 });
