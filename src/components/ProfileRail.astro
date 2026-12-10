@@ -1,19 +1,15 @@
 ---
-import { getCollection } from "astro:content";
 import { SITE, UI } from "../config";
 import { getTaxonomy } from "../lib/posts";
 import { getSiteProfile } from "../lib/profile";
 
 const profile = await getSiteProfile();
 const taxonomy = await getTaxonomy();
-const pages = await getCollection("pages", (page) => !page.data.draft);
-const about = pages.find((page) => page.data.slug === "about");
 const path = decodeURI(Astro.url.pathname);
 const isActive = (href: string) => path === href || (href !== "/" && path.startsWith(href));
 const nav = [
   { href: "/", label: UI.navHome, icon: "home", active: path === "/" },
   { href: "/posts/", label: UI.allPosts, icon: "list", active: path === "/posts/" || path.startsWith("/posts/page/"), count: taxonomy.posts.length },
-  ...(about ? [{ href: "/pages/about/", label: about.data.title || UI.navAbout, icon: "user", active: path === "/pages/about/" }] : []),
 ];
 const categories = taxonomy.categories.filter((category) => category.url);
 const currentPost = path.startsWith("/posts/") ? taxonomy.bySlug.get(Astro.params.slug ?? "") : undefined;
@@ -53,7 +49,6 @@ const currentPost = path.startsWith("/posts/") ? taxonomy.bySlug.get(Astro.param
               <svg class="rail-nav__icon" viewBox="0 0 24 24" aria-hidden="true">
                 {item.icon === "home" && <path d="M4 11 12 4l8 7M6 9.5V20h12V9.5" />}
                 {item.icon === "list" && <path d="M8 6h12M8 12h12M8 18h12M4 6h.01M4 12h.01M4 18h.01" />}
-                {item.icon === "user" && <><circle cx="12" cy="8" r="4" /><path d="M4 20c0-4 3.6-7 8-7s8 3 8 7" /></>}
               </svg>
               <span class="rail-nav__label">{item.label}</span>
               {typeof item.count === "number" && <span class="rail-count">{item.count}</span>}

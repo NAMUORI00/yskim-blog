@@ -4,9 +4,7 @@
 @media (prefers-reduced-motion: no-preference) {
   .post-list > *,
   .article,
-  .archive,
-  .home-intro,
-  .home-section {
+  .archive {
     animation: rise 0.45s cubic-bezier(0.22, 1, 0.36, 1) both;
   }
 
@@ -14,7 +12,6 @@
   .post-list > *:nth-child(3) { animation-delay: 0.08s; }
   .post-list > *:nth-child(4) { animation-delay: 0.12s; }
   .post-list > *:nth-child(n + 5) { animation-delay: 0.16s; }
-  .home-section { animation-delay: 0.06s; }
 
   @keyframes rise {
     from {

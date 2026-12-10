@@ -9,16 +9,17 @@ const exists = (path) =>
     () => false,
   );
 
-test("home is a portfolio-style intro plus sections derived from published posts", async () => {
+test("home presents the author and the Notion introduction as one accessible article", async () => {
   const home = await read("src/pages/index.astro");
 
-  assert.match(home, /<section class="home-intro" aria-labelledby="home-title">/);
-  assert.match(home, /<p class="eyebrow">NAMUORI\.LOG<\/p>/);
-  assert.match(home, /<h1 id="home-title">\{heroTitle\}<\/h1>/);
-  assert.match(home, /const HomeContent = homePage \? \(await render\(homePage\)\)\.Content : null/);
-  assert.match(home, /<PostList posts=\{recent\} level=\{3\} \/>/);
-  assert.match(home, /categoryTags\(taxonomy, category\.id\)/);
-  assert.doesNotMatch(home, /readme-card|filebar|data-window-action|home-grove|garden\.motion/);
+  assert.match(home, /<article class="about-home" aria-labelledby="home-title">/);
+  assert.match(home, /<h1 id="home-title">\{title\}<\/h1>/);
+  assert.match(home, /const introPage = homePage \?\? about/);
+  assert.match(home, /const HomeContent = introPage \? \(await render\(introPage\)\)\.Content : null/);
+  assert.match(home, /<HomeContent \/>/);
+  assert.match(home, /getSiteProfile\(\)/);
+  assert.match(home, /prefers-reduced-motion: no-preference/);
+  assert.doesNotMatch(home, /<PostList|category-overview|<script\b|client:load/);
 });
 
 test("archive, category, and tag lists paginate as real pages with page one at the old URL", async () => {
@@ -81,12 +82,11 @@ test("the search page uses the shared index and keeps its GET URL", async () => 
   assert.match(index, /subcategories: post\.childCategories\.map/);
 });
 
-test("site css lays out the home intro, post rows, facets, and pagination", async () => {
+test("site css lays out post rows, facets, and pagination", async () => {
   const css = await read("static/css/site.css");
 
-  for (const selector of [".home-intro", ".category-overview", ".post-list", ".post-card-link::after", ".facet-list", ".pagination", ".pagination__page.is-active", ".page-head"]) {
+  for (const selector of [".post-list", ".post-card-link::after", ".facet-list", ".pagination", ".pagination__page.is-active", ".page-head"]) {
     assert.ok(css.includes(selector), `missing ${selector}`);
   }
-  assert.match(css, /\.home-intro h1\s*\{[^}]*font-family:\s*var\(--font-sans\)/s);
   assert.doesNotMatch(css, /filebar|readme-card|grove-|archive-window|has-window-drag-mode/);
 });

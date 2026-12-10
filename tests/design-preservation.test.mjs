@@ -53,11 +53,11 @@ test("home keeps the Notion intro as the only hand-managed home content", async 
   const home = await read("src/pages/index.astro");
 
   assert.match(home, /getCollection\("pages"/);
-  assert.match(home, /findPage\("home"\)/);
-  assert.match(home, /await render\(homePage\)/);
+  assert.match(home, /page\.data\.slug === "home"/);
+  assert.match(home, /await render\(introPage\)/);
   assert.doesNotMatch(home, /findPage\("readme"\)|findPage\("about"\)/);
-  assert.match(home, /getTaxonomy\(\)/);
-  assert.match(home, /taxonomy\.posts\.slice\(0, 5\)/);
+  assert.match(home, /homePage\?\.data\.summary/);
+  assert.match(home, /getSiteProfile\(\)/);
 });
 
 test("RSS, robots, sitemap, and SEO stay wired as before", async () => {
