@@ -557,8 +557,8 @@ export function placeLabels3d(requests, bounds, obstacles, fixed = [], hard = []
   const right = bounds.left + bounds.width;
   const bottom = bounds.top + bounds.height;
   const ordered = [...requests].sort((a, b) => b.priority - a.priority || a.x - b.x || (a.id < b.id ? -1 : a.id > b.id ? 1 : 0));
+  const blockers = [...fixed];
   for (const request of ordered) {
-    const blockers = [...fixed, ...[...placed.values()].map((item) => item.box)];
     const dotCost = request.dotCost ?? 400;
     let best = null;
     for (let sideIndex = 0; sideIndex < request.sides.length && best?.cost !== 0; sideIndex += 1) {
@@ -568,6 +568,13 @@ export function placeLabels3d(requests, bounds, obstacles, fixed = [], hard = []
         const box = boxes[index];
         if (box.left < bounds.left || box.left + box.width > right || box.top < bounds.top || box.top + box.height > bottom) continue;
         if (hard.some((other) => overlapArea(box, other, 0) > 0)) continue;
+        // Only a forced label may occupy a blocked position.
+        if (!request.force) {
+          if (blockers.some((other) => overlapArea(box, other) > 0)) continue;
+          if (dotCost > 0 && obstacles.some((dot) => dot.id !== request.id && hitsDot(box, dot))) continue;
+          best = { side, box, cost: 0 };
+          break;
+        }
         let cost = 0;
         for (const other of blockers) cost += overlapArea(box, other) * 10;
         if (dotCost > 0) for (const dot of obstacles) if (dot.id !== request.id && hitsDot(box, dot)) cost += dotCost;
@@ -575,7 +582,12 @@ export function placeLabels3d(requests, bounds, obstacles, fixed = [], hard = []
         if (!best || ranked < best.cost) best = { side, box, cost: ranked };
       }
     }
-    if (best && (best.cost === 0 || request.force)) placed.set(request.id, { id: request.id, side: best.side, box: best.box });
+    if (best) {
+      const previous = placed.get(request.id);
+      if (previous) blockers[blockers.indexOf(previous.box)] = best.box;
+      else blockers.push(best.box);
+      placed.set(request.id, { id: request.id, side: best.side, box: best.box });
+    }
   }
   return placed;
 }

@@ -14,6 +14,7 @@ import {
   layoutGlobe,
   neighborhood,
   PITCH_LIMITS,
+  placeLabels3d,
   projectPoint,
   RAIL_ASPECT,
   RAIL_WIDTHS,
@@ -145,6 +146,19 @@ test("rail scene names categories only; a hovered star adds just its own name", 
   const hovered = computeGlobeScene({ graph, layout, view, camera, variant: "rail", starId: star });
   assert.ok(hovered.labels.has(star));
   assert.equal(hovered.labels.size, quiet.labels.size + 1);
+});
+
+test("ordinary labels skip occupied positions while a forced label still picks its best overlap", () => {
+  const bounds = { left: 0, top: 0, width: 100, height: 90 };
+  const target = { x: 42, y: 40, radius: 1, width: 12, height: 8, sides: ["center"], priority: 1 };
+  const requests = [
+    { ...target, id: "optional" },
+    { ...target, id: "required", force: true },
+  ];
+  const labels = placeLabels3d(requests, bounds, [], [bounds]);
+  assert.deepEqual([...labels.keys()], ["required"]);
+  assert.deepEqual(labels.get("required").box, { left: 36, top: 36, width: 12, height: 8 });
+  assert.equal(placeLabels3d(requests, bounds, [], [], [bounds]).size, 0);
 });
 
 test("placed labels never overlap each other or the centre", () => {
