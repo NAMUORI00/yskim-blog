@@ -21,6 +21,7 @@ const videoUrl = local ? source.pathname + source.search : url;
       {caption && <p id="demo-description">{caption}</p>}
       <div class="demo-links">
         {recording && <span>{recording.seconds}초 · 무음</span>}
+        {recording && <span>영상 추가 <time datetime={recording.addedOn}>{recording.addedOn}</time></span>}
         {recording && <a href={recording.poster}>정지 화면 크게 보기</a>}
         {recording && <a href={recording.source}>{recording.sourceLabel}</a>}
         <a href={videoUrl}>영상 파일 열기</a>

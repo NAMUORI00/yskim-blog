@@ -7,7 +7,8 @@
     "sourceLabel": "스마트팜 데모 열기",
     "width": 1280,
     "height": 800,
-    "seconds": 10
+    "seconds": 10,
+    "addedOn": "2026-12-10"
   },
   {
     "video": "/media/demos/orvia-shared-accounts.mp4",
@@ -17,7 +18,8 @@
     "sourceLabel": "오르비아 프로젝트 설명",
     "width": 1280,
     "height": 800,
-    "seconds": 12
+    "seconds": 12,
+    "addedOn": "2026-12-10"
   },
   {
     "video": "/media/demos/music-splitter.mp4",
@@ -27,7 +29,8 @@
     "sourceLabel": "프로젝트와 원본 영상",
     "width": 960,
     "height": 720,
-    "seconds": 12
+    "seconds": 12,
+    "addedOn": "2026-12-10"
   },
   {
     "video": "/media/demos/etf-empty-filters.mp4",
@@ -37,7 +40,8 @@
     "sourceLabel": "ETF 탐색 화면 열기",
     "width": 1280,
     "height": 800,
-    "seconds": 12
+    "seconds": 12,
+    "addedOn": "2026-12-10"
   },
   {
     "video": "/media/demos/quiz-review-score.mp4",
@@ -47,6 +51,7 @@
     "sourceLabel": "퀴즈 앱과 원본 시연",
     "width": 884,
     "height": 742,
-    "seconds": 11
+    "seconds": 11,
+    "addedOn": "2026-12-10"
   }
 ]
