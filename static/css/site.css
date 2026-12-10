@@ -559,6 +559,51 @@ html.theme-dark .rail-avatar img {
   font-weight: 600;
 }
 
+.rail-branch {
+  --disclosure-size: 30px;
+  position: relative;
+}
+
+.rail-branch--folder > a {
+  margin-inline-start: var(--disclosure-size);
+}
+
+.rail-branch summary {
+  position: absolute;
+  inset-block-start: 0;
+  inset-inline-start: 0;
+  display: grid;
+  place-items: center;
+  width: var(--disclosure-size);
+  height: var(--disclosure-size);
+  color: var(--muted);
+  border-radius: 3px;
+  list-style: none;
+  cursor: pointer;
+}
+
+.rail-branch summary::-webkit-details-marker { display: none; }
+.rail-branch summary:is(:hover, :focus-visible) { color: var(--accent); background: var(--accent-soft); }
+.rail-branch summary svg { width: 10px; height: 10px; fill: none; stroke: currentColor; stroke-width: 1.6; }
+.rail-branch details[open] > summary svg { transform: rotate(90deg); }
+
+.rail-branch__children {
+  margin: 0 0 0.25rem calc(var(--disclosure-size) / 2);
+  padding: 0 0 0 0.7rem;
+  border-inline-start: 1px solid var(--line);
+  list-style: none;
+}
+
+.rail-branch__children a { position: relative; font-size: 0.8rem; }
+.rail-branch__children a::before {
+  content: "";
+  position: absolute;
+  inset-inline-start: calc(-0.7rem - 2px);
+  top: 50%;
+  width: 0.6rem;
+  border-block-start: 1px solid var(--line);
+}
+
 .rail-empty {
   margin: 0;
   color: var(--faint);
@@ -2515,6 +2560,7 @@ body.theme-dark .chroma .s {
 
 /* Touch screens keep text sizes and widen what you press to 44px. */
 @media (pointer: coarse) {
+  .rail-branch { --disclosure-size: 44px; }
   .rail-nav a,
   .rail-category-list a,
   .profile-link-list a,

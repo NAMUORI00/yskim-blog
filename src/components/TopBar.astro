@@ -45,7 +45,7 @@ import { SITE, UI } from "../config";
     if (!toggle || !drawer) return;
 
     const mq = window.matchMedia("(max-width: 768px)");
-    const focusable = () => [...drawer.querySelectorAll<HTMLElement>("a[href], button:not([disabled]), input:not([disabled])")].filter((item) => item.getClientRects().length > 0);
+    const focusable = () => [...drawer.querySelectorAll<HTMLElement>("a[href], summary, button:not([disabled]), input:not([disabled])")].filter((item) => item.getClientRects().length > 0);
     const behind = [...document.querySelectorAll("[data-drawer-inert]")];
 
     const setOpen = (open: boolean, { restoreFocus = true } = {}) => {
@@ -63,8 +63,28 @@ import { SITE, UI } from "../config";
     scrim?.addEventListener("click", () => setOpen(false));
 
     drawer.addEventListener("click", (event) => {
-      if (mq.matches && event.target instanceof Element && event.target.closest("a[href]")) setOpen(false, { restoreFocus: false });
+      if (!mq.matches || !(event.target instanceof Element)) return;
+      const link = event.target.closest<HTMLAnchorElement>("a[href]");
+      if (!link || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+      if (link.matches(".rail-branch--folder > a")) {
+        if (link.pathname === location.pathname) {
+          event.preventDefault();
+          link.parentElement!.querySelector("details")!.open = true;
+          return;
+        }
+        try { sessionStorage.setItem("rail-open-category", link.pathname); } catch {}
+      }
+      setOpen(false, { restoreFocus: false });
     });
+
+    try {
+      const destination = sessionStorage.getItem("rail-open-category");
+      sessionStorage.removeItem("rail-open-category");
+      if (mq.matches && destination === location.pathname) {
+        setOpen(true);
+        drawer.querySelector<HTMLElement>(".rail-branch__parent.is-active")?.focus();
+      }
+    } catch {}
 
     document.addEventListener("keydown", (event) => {
       if (!drawer.classList.contains("is-open")) return;

@@ -16,6 +16,7 @@ const nav = [
   ...(about ? [{ href: "/pages/about/", label: about.data.title || UI.navAbout, icon: "user", active: path === "/pages/about/" }] : []),
 ];
 const categories = taxonomy.categories.filter((category) => category.url);
+const currentPost = path.startsWith("/posts/") ? taxonomy.bySlug.get(Astro.params.slug ?? "") : undefined;
 ---
 
 <aside id="profile-rail" class="profile-rail" aria-label="프로필과 탐색" data-drawer>
@@ -67,13 +68,33 @@ const categories = taxonomy.categories.filter((category) => category.url);
       {categories.length > 0 ? (
         <ul class="rail-category-list">
           {categories.map((category) => {
-            const active = isActive(category.url!);
+            const open = isActive(category.url!) || currentPost?.categoryIds.includes(category.id);
+            const parentPage = path === category.url || path.startsWith(category.url + "page/");
             return (
-              <li>
-                <a href={category.url} class={active ? "is-active" : undefined} aria-current={active ? "page" : undefined}>
+              <li class:list={["rail-branch", { "rail-branch--folder": category.children.length > 0 }]}>
+                <a href={category.url} class:list={["rail-branch__parent", { "is-active": parentPage }]} aria-current={parentPage ? "location" : undefined}>
                   <span>{category.label}</span>
                   <span class="rail-count">{category.count}</span>
                 </a>
+                {category.children.length > 0 && (
+                  <details open={open}>
+                    <summary>
+                      <span class="sr-only">{category.label} 하위 카테고리</span>
+                      <svg viewBox="0 0 12 12" aria-hidden="true"><path d="m4 2 4 4-4 4" /></svg>
+                    </summary>
+                    <ul class="rail-branch__children">
+                      {category.children.map((child) => {
+                        const selected = isActive(child.url);
+                        const containsPost = currentPost?.childCategories.some((item) => item.url === child.url);
+                        return (
+                          <li><a href={child.url} class:list={{ "is-active": selected || containsPost }} aria-current={selected ? "location" : undefined}>
+                            <span>{child.label}</span><span class="rail-count">{child.count}</span>
+                          </a></li>
+                        );
+                      })}
+                    </ul>
+                  </details>
+                )}
               </li>
             );
           })}
