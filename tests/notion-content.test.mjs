@@ -23,6 +23,7 @@ import {
   videoEmbedTag,
   videoFileTag,
   mediaSrc,
+  programScreenFigure,
   fileLinkTag,
   fileAttachmentTag,
   pdfEmbedTag,
@@ -36,6 +37,20 @@ import {
   POST_DB_PROPERTIES,
   SITE_DB_PROPERTIES,
 } from "../scripts/notion-content.mjs";
+
+test("an editorial screenshot keeps its published path, caption and source without renumbering Notion images", () => {
+  const image = {
+    type: "external",
+    external: { url: "https://blog.namuori.net/media/programs/editor.webp" },
+    caption: [{ plain_text: "편집기 화면. " }, { plain_text: "공식 문서", href: "https://example.org/reference" }],
+  };
+  const html = programScreenFigure(image);
+  assert.match(html, /<img src="\/media\/programs\/editor\.webp"/);
+  assert.match(html, /<figcaption>편집기 화면\. <a href="https:\/\/example\.org\/reference">공식 문서<\/a><\/figcaption>/);
+  assert.deepEqual(collectRemoteMarkdownAssets(html), []);
+  assert.equal(programScreenFigure({ type: "file", file: { url: image.external.url } }), undefined);
+  assert.equal(programScreenFigure({ ...image, external: { url: "https://elsewhere.org/media/programs/editor.webp" } }), undefined);
+});
 
 const notionPage = {
   id: "37ddcd44-779f-81ca-b0c8-ff017ae62cc1",

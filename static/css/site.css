@@ -1678,6 +1678,26 @@ body.theme-dark .chroma .s {
   text-align: center;
 }
 
+.content .program-screen {
+  margin: 1.5rem 0 1.8rem;
+}
+.content .program-screen > a {
+  display: block;
+  width: fit-content;
+  max-width: 100%;
+}
+.content .program-screen img {
+  margin: 0;
+  max-height: 30rem;
+  object-fit: contain;
+}
+.content .program-screen figcaption {
+  max-width: 68ch;
+  margin-top: .55rem;
+  text-align: start;
+  line-height: 1.6;
+}
+
 /* PDF preview + file attachment cards (Notion pdf/file blocks). */
 .content figure.pdf-embed {
   padding: var(--space-2);

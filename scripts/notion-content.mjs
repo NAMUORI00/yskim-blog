@@ -3,6 +3,7 @@ import path from "node:path";
 import { pathToFileURL } from "node:url";
 
 import { organizePostsByCategory } from "./content-paths.mjs";
+import screenSources from "../static/media/programs/sources.json" with { type: "json" };
 
 const DEFAULT_PROPERTIES = {
   title: "Title",
@@ -629,6 +630,7 @@ async function resolveDataSourceId(notion, databaseId) {
 }
 
 function installCustomTransformers(n2m, mediaMode = "download") {
+  n2m.setCustomTransformer("image", (block) => programScreenFigure(block.image));
   n2m.setCustomTransformer("equation", async (block) => {
     const expression = block?.equation?.expression?.trim();
     return expression ? `$$\n${expression}\n$$` : "";
@@ -776,6 +778,26 @@ function escapeHtmlAttribute(value) {
     .replace(/"/g, "&quot;")
     .replace(/</g, "&lt;")
     .replace(/>/g, "&gt;");
+}
+
+// These screenshots already live with the site. Keep their stable paths and the
+// editor's visible credit, leaving other Notion image blocks to notion-to-md.
+export function programScreenFigure(image) {
+  const source = image?.type === "external" && image.external?.url;
+  const path = typeof source === "string" && /^https:\/\/blog\.namuori\.net(\/media\/programs\/(?:[\w-]+\/)*[\w-]+\.(?:webp|png|jpe?g))$/.exec(source)?.[1];
+  if (!path) return undefined;
+  const parts = image.caption ?? [];
+  const credit = screenSources[path];
+  const description = parts.filter((part) => !part.href && !part.text?.link).map((part) => part.plain_text ?? part.text?.content ?? "").join("").trim();
+  const caption = parts.map((part) => {
+    const text = escapeHtmlAttribute(part.plain_text ?? part.text?.content);
+    const href = part.href ?? part.text?.link?.url;
+    return href && /^https?:\/\//i.test(href) ? `<a href="${escapeHtmlAttribute(href)}">${text}</a>` : text;
+  }).join("");
+  const size = credit ? ` width="${credit.width}" height="${credit.height}"` : "";
+  const sourceLink = credit && !parts.some((part) => part.href || part.text?.link?.url)
+    ? ` <a href="${escapeHtmlAttribute(credit.source)}">자료 원문</a>` : "";
+  return `<figure class="program-screen"><a href="${path}" aria-label="그림 크게 보기"><img src="${path}"${size} loading="lazy" decoding="async" alt="${escapeHtmlAttribute(credit?.alt || description)}"></a><figcaption>${caption}${sourceLink}</figcaption></figure>`;
 }
 
 function captionHtml(caption) {

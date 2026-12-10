@@ -1,0 +1,268 @@
+{
+  "/media/programs/cheat-icon.webp": {
+    "source": "https://github.com/cheat-engine/cheat-engine/blob/master/Cheat%20Engine/cheatengine.ico",
+    "credit": "Cheat Engine 공식 저장소",
+    "alt": "파란색 C와 E가 겹쳐진 치트 엔진 아이콘",
+    "width": 128,
+    "height": 128
+  },
+  "/media/programs/chrome-console.webp": {
+    "source": "https://developer.chrome.com/docs/devtools/console?hl=ko",
+    "credit": "Chrome for Developers (CC BY 4.0)",
+    "alt": "크롬 개발자 도구의 Console 패널에 표시된 메시지",
+    "width": 1400,
+    "height": 765
+  },
+  "/media/programs/dev-cloudflare-deploy.webp": {
+    "source": "https://github.com/cloudflare/cloudflare-docs/blob/9849621b82009740ec8458ee720b6e94f949b787/src/assets/images/pages/get-started/site-dashboard.png",
+    "credit": "Cloudflare Developer Documentation | https://creativecommons.org/licenses/by/4.0/ | 원본 화면 비율 유지, WebP 변환",
+    "alt": "상단 Production 영역과 아래 All deployments 목록이 보이는 Cloudflare Pages 화면.",
+    "width": 1413,
+    "height": 1037
+  },
+  "/media/programs/dev-cloudflare-preview.webp": {
+    "source": "https://github.com/cloudflare/cloudflare-docs/blob/9849621b82009740ec8458ee720b6e94f949b787/src/assets/images/pages/configuration/ghpreviewurls.png",
+    "credit": "Cloudflare Developer Documentation | https://creativecommons.org/licenses/by/4.0/ | 원본 화면 비율 유지, WebP 변환",
+    "alt": "같은 댓글 안에 Preview URL과 Branch Preview URL 두 줄이 나란히 보인다.",
+    "width": 1440,
+    "height": 567
+  },
+  "/media/programs/dev-docker-desktop.webp": {
+    "source": "https://github.com/docker/docs/blob/9eff1ba5fca35efedbd543f846573e95bff5f60e/content/manuals/desktop/images/dashboard.png",
+    "credit": "Docker, Inc. | https://github.com/docker/docs/blob/main/LICENSE | 원본 화면 비율 유지, WebP 변환",
+    "alt": "Docker Desktop의 빈 컨테이너 목록과 왼쪽의 이미지·볼륨 메뉴.",
+    "width": 1351,
+    "height": 821
+  },
+  "/media/programs/dev-docker-web-compose.webp": {
+    "source": "https://docs.docker.com/engine/storage/bind-mounts/#use-a-bind-mount-with-docker-compose",
+    "credit": "Docker, Inc. | https://github.com/docker/docs/blob/main/LICENSE | 공식 웹 문서의 해당 부분 캡처, WebP 변환",
+    "alt": "Docker Compose 설정에서 type은 bind이고 source와 target의 경로가 다르다.",
+    "width": 795,
+    "height": 423
+  },
+  "/media/programs/dev-docker-web-disk.webp": {
+    "source": "https://docs.docker.com/reference/cli/docker/system/df/#examples",
+    "credit": "Docker, Inc. | https://github.com/docker/docs/blob/main/LICENSE | 공식 웹 문서의 해당 부분 캡처, WebP 변환",
+    "alt": "docker system df의 공식 예시 표에서 Images, Containers, Local Volumes가 다른 행으로 표시된다.",
+    "width": 795,
+    "height": 356
+  },
+  "/media/programs/dev-docker-web-images.webp": {
+    "source": "https://docs.docker.com/reference/cli/docker/image/ls/#list-the-most-recently-created-images",
+    "credit": "Docker, Inc. | https://github.com/docker/docs/blob/main/LICENSE | 공식 웹 문서의 해당 부분 캡처, WebP 변환",
+    "alt": "Docker 문서의 이미지 목록에 REPOSITORY, TAG, IMAGE ID 열이 보인다.",
+    "width": 795,
+    "height": 438
+  },
+  "/media/programs/dev-docker-web-pids.webp": {
+    "source": "https://docs.docker.com/reference/cli/docker/container/update/#options",
+    "credit": "Docker, Inc. | https://github.com/docker/docs/blob/main/LICENSE | 공식 웹 문서의 해당 부분 캡처, WebP 변환",
+    "alt": "Docker 명령 안내 표에 메모리 한도, 프로세스 수 한도, 재시작 정책이 각각 적혀 있다.",
+    "width": 793,
+    "height": 268
+  },
+  "/media/programs/dev-github-fork.webp": {
+    "source": "https://github.com/github/docs/blob/ae46c6db260490a6b8d738d65a011d901eb8899b/assets/images/help/pull_requests/choose-head-fork-compare-branch.png",
+    "credit": "GitHub Docs | https://creativecommons.org/licenses/by/4.0/ | 원본 화면 비율 유지, WebP 변환",
+    "alt": "서로 다른 두 저장소의 main 브랜치를 선택한 GitHub 비교 화면.",
+    "width": 1440,
+    "height": 306
+  },
+  "/media/programs/dev-github-profile.webp": {
+    "source": "https://github.com/github/docs/blob/ae46c6db260490a6b8d738d65a011d901eb8899b/assets/images/help/repository/profile-with-readme.png",
+    "credit": "GitHub Docs | https://creativecommons.org/licenses/by/4.0/ | 원본 화면 비율 유지, WebP 변환",
+    "alt": "프로필 오른쪽에 README 소개 글, 그 아래에 고정한 저장소 카드 두 개가 있다.",
+    "width": 1440,
+    "height": 569
+  },
+  "/media/programs/dev-github-run.webp": {
+    "source": "https://github.com/github/docs/blob/ae46c6db260490a6b8d738d65a011d901eb8899b/assets/images/help/actions/workflow-graph.png",
+    "credit": "GitHub Docs | https://creativecommons.org/licenses/by/4.0/ | 원본 화면 비율 유지, WebP 변환",
+    "alt": "빌드 상자에서 검사와 배포 상자로 선이 이어진 GitHub Actions 실행 화면.",
+    "width": 1440,
+    "height": 872
+  },
+  "/media/programs/dev-mediamtx-web-hls.webp": {
+    "source": "https://mediamtx.org/docs/read/hls",
+    "credit": "MediaMTX documentation authors | https://github.com/bluenviron/mediamtx/blob/main/LICENSE | 공식 웹 문서의 해당 부분 캡처, WebP 변환",
+    "alt": "같은 mystream 경로의 브라우저 주소와 HLS 재생 목록 주소를 병기한 공식 안내서.",
+    "width": 1071,
+    "height": 350
+  },
+  "/media/programs/dev-syncthing-folder.webp": {
+    "source": "https://github.com/syncthing/docs/blob/2637391129dcecb24cb4842a1bcfe97b8f29b29d/intro/gui1.png",
+    "credit": "Syncthing documentation authors | https://creativecommons.org/licenses/by/4.0/ | 원본 화면 비율 유지, WebP 변환",
+    "alt": "폴더 목록과 이 기기의 상태, 원격 기기의 동기화 진행률을 보여 주는 Syncthing 화면.",
+    "width": 995,
+    "height": 797
+  },
+  "/media/programs/dev-tailscale-web-serve.webp": {
+    "source": "https://tailscale.com/docs/reference/tailscale-cli/serve#get-the-status",
+    "credit": "Tailscale Docs | 상태 조회 명령과 표제만 부분 인용 | https://tailscale.com/docs/reference/tailscale-cli/serve#get-the-status | 공식 웹 문서의 해당 부분 캡처, WebP 변환",
+    "alt": "Tailscale 공식 문서에 나온 serve status 명령과 선택 사항인 --json.",
+    "width": 1060,
+    "height": 179
+  },
+  "/media/programs/dev-vscode-container-folder.webp": {
+    "source": "https://github.com/microsoft/vscode-docs/blob/e4de8d5c58cc08157ff11ede178872fe092490ea/remote/advancedcontainers/images/configure-separate-containers/open-folder-python.png",
+    "credit": "Microsoft Visual Studio Code Documentation | https://creativecommons.org/licenses/by/3.0/us/ | 원본 화면 비율 유지, WebP 변환",
+    "alt": "/workspaces/python 경로와 .devcontainer 폴더가 표시된 파일 선택 창.",
+    "width": 1192,
+    "height": 350
+  },
+  "/media/programs/dev-wsl-web-home.webp": {
+    "source": "https://learn.microsoft.com/en-us/windows/wsl/basic-commands#start-wsl-in-user-home-directory",
+    "credit": "Microsoft Learn · MicrosoftDocs/WSL | https://creativecommons.org/licenses/by/4.0/ | 공식 웹 문서의 해당 부분 캡처, WebP 변환",
+    "alt": "Microsoft Learn에 적힌 PowerShell 예시 명령 wsl ~.",
+    "width": 910,
+    "height": 190
+  },
+  "/media/programs/excel-text.webp": {
+    "source": "https://support.microsoft.com/ko-kr/excel/functions/text-function",
+    "credit": "Microsoft 지원",
+    "alt": "엑셀에서 같은 수를 숫자와 다섯 자리 문자열로 표시한 비교",
+    "width": 372,
+    "height": 229
+  },
+  "/media/programs/gemini-terminal.webp": {
+    "source": "https://github.com/google-gemini/gemini-cli/blob/35ffa2f5c33482848418bda71b8e3585b93d2d6b/README.md",
+    "credit": "Google Gemini CLI 공식 저장소 (Apache 2.0)",
+    "alt": "터미널 안에서 질문을 주고받는 Gemini CLI의 공식 예시",
+    "width": 1089,
+    "height": 582
+  },
+  "/media/programs/hwp-preview.webp": {
+    "source": "https://help.hancom.com/docs/ko-KR/mergedProjects/hoffice_hwp/topics/hancomoffice/hwp/file/preview/preview_toolbar.htm",
+    "credit": "한글과컴퓨터 도움말",
+    "alt": "한글의 미리 보기 탭에 놓인 인쇄와 쪽 보기 도구",
+    "width": 502,
+    "height": 46
+  },
+  "/media/programs/notion-editorial-page.webp": {
+    "source": "https://www.notion.com/templates/editorial-calendar",
+    "credit": "Notion 공식 템플릿",
+    "alt": "노션 문서 위쪽에 발행 정보가, 그 아래에 본문이 있는 화면",
+    "width": 1450,
+    "height": 906
+  },
+  "/media/programs/notion-editorial-status.webp": {
+    "source": "https://www.notion.com/templates/editorial-calendar",
+    "credit": "Notion 공식 템플릿",
+    "alt": "원고 카드를 작성 단계별로 나눈 노션 보드",
+    "width": 1450,
+    "height": 906
+  },
+  "/media/programs/notion-editorial-table.webp": {
+    "source": "https://www.notion.com/templates/editorial-calendar",
+    "credit": "Notion 공식 템플릿",
+    "alt": "발행 상태와 발행일을 별도 열에 둔 노션의 편집 일정표",
+    "width": 1450,
+    "height": 906
+  },
+  "/media/programs/osc-srtc-project-illustration.webp": {
+    "source": "https://github.com/R-VUt/OSC-SRTC/blob/627b1a431dfc11b7ea5f9a1a43a28096b7570134/resources/logo.jpg",
+    "credit": "원본 OSC-SRTC 프로젝트, Copyright (c) 2022 Soumt, MIT. 공개 저장소의 저작권 및 사용허락 고지는 /media/programs/osc-srtc-license.txt. WebP로 변환.",
+    "alt": "안녕하세요라는 말풍선과 일본어 인사, 말소리가 채팅창으로 간다는 화살표를 그린 OSC-SRTC 소개 그림",
+    "width": 400,
+    "height": 400
+  },
+  "/media/programs/research/applio-convert.webp": {
+    "source": "https://github.com/IAHispano/Applio-Website/blob/a5bc1748a179d59f2701d8b0773fe1dbd869676e/shared/screenshots/gradio-conversion.webp",
+    "credit": "AI Hispano, MIT, 원본 그대로",
+    "alt": "Applio의 Convert Audio 화면 위쪽에 모델 및 색인 파일 선택란이 있고 그 아래에 오디오 파일을 올리는 칸이 있다.",
+    "width": 1440,
+    "height": 960
+  },
+  "/media/programs/research/applio-train.webp": {
+    "source": "https://github.com/IAHispano/Applio-Website/blob/a5bc1748a179d59f2701d8b0773fe1dbd869676e/shared/screenshots/gradio-training.webp",
+    "credit": "AI Hispano, MIT, 원본 그대로",
+    "alt": "Applio의 Training 탭에서 Model Settings와 Prepare Dataset가 차례로 보인다.",
+    "width": 1440,
+    "height": 960
+  },
+  "/media/programs/research/comfyui-connected-nodes.png": {
+    "source": "https://github.com/Comfy-Org/docs/blob/ffe6069577ca573a47e09c0ca75ebc4f86f3a594/images/tutorial/gettingstarted/ksample-connected.png",
+    "credit": "Comfy-Org 문서, GPL-3.0, 원본 그대로",
+    "alt": "ComfyUI의 Load Checkpoint, 두 CLIP Text Encode, Empty Latent Image가 선으로 KSampler에 연결된 화면.",
+    "width": 1688,
+    "height": 1186
+  },
+  "/media/programs/research/comfyui-missing-model.png": {
+    "source": "https://github.com/Comfy-Org/docs/blob/ffe6069577ca573a47e09c0ca75ebc4f86f3a594/images/tutorial/gettingstarted/missing_model_warning_1.png",
+    "credit": "Comfy-Org 문서, GPL-3.0, 원본 그대로",
+    "alt": "작업 흐름은 열려 있고 Load Checkpoint 상자와 Missing Models (1) 오류가 강조된 ComfyUI 화면.",
+    "width": 1200,
+    "height": 814
+  },
+  "/media/programs/research/google-cloud-billing-group-by.png": {
+    "source": "https://docs.cloud.google.com/billing/docs/how-to/reports",
+    "credit": "Google LLC 공식 문서의 교육용 제품 화면, 원본 그대로. Google 브랜드 가이드의 교육 자료 조항.",
+    "alt": "Google Cloud 비용 보고서의 Group by 창. Service가 선택되어 있고 SKU와 날짜별 묶음도 고를 수 있다.",
+    "width": 1141,
+    "height": 1324
+  },
+  "/media/programs/research/overleaf-source-and-pdf.png": {
+    "source": "https://github.com/overleaf/overleaf/blob/e039ad26c5bf5422eb57b89fc7e57c75055e631d/doc/screenshot.png",
+    "credit": "Overleaf Community Edition, AGPL-3.0, 원본 그대로",
+    "alt": "Overleaf의 파일 목록, LaTeX 코드 편집 영역, 완성된 문서의 PDF가 세로로 나뉘어 있는 화면.",
+    "width": 3840,
+    "height": 1950
+  },
+  "/media/programs/research/qwen3-vl-architecture.jpg": {
+    "source": "https://github.com/QwenLM/Qwen3-VL/blob/96588727e44c78b25ba03ea03b8e12f7e64fd0da/README.md",
+    "credit": "Qwen 팀, Alibaba Cloud, Qwen3-VL 공식 저장소 Apache-2.0, 원본 그대로.",
+    "alt": "크기와 비율이 다른 이미지와 동영상 위에 Vision Encoder와 Qwen3 언어 모델 디코더가 차례로 놓인 구조도.",
+    "width": 5908,
+    "height": 3413
+  },
+  "/media/programs/research/qwen3-vl.png": {
+    "source": "https://github.com/QwenLM/Qwen3-VL/blob/96588727e44c78b25ba03ea03b8e12f7e64fd0da/README.md",
+    "credit": "Qwen 팀, Alibaba Cloud, 공식 모델 계열을 식별하는 표장. 저장소 Apache-2.0, 원본 그대로.",
+    "alt": "보라색 기하 무늬 옆에 Qwen3-VL이라고 쓴 공식 표장.",
+    "width": 1812,
+    "height": 583
+  },
+  "/media/programs/tistory-discussion.webp": {
+    "source": "https://notice.tistory.com/2644",
+    "credit": "티스토리 공식 공지",
+    "alt": "게시물 밖에서 글과 답글이 이어지는 티스토리 방명록",
+    "width": 1434,
+    "height": 1050
+  },
+  "/media/programs/tistory-skin.webp": {
+    "source": "https://notice.tistory.com/2258",
+    "credit": "티스토리 공식 공지",
+    "alt": "티스토리 스킨 미리보기와 HTML 편집 영역이 나란히 있는 화면",
+    "width": 610,
+    "height": 423
+  },
+  "/media/programs/tistory-stats.webp": {
+    "source": "https://notice.tistory.com/2466",
+    "credit": "티스토리 공식 공지",
+    "alt": "기간별 합계와 날짜별 막대그래프를 함께 보여 주는 티스토리 통계 예시",
+    "width": 860,
+    "height": 646
+  },
+  "/media/programs/tistory-write.webp": {
+    "source": "https://notice.tistory.com/2480",
+    "credit": "티스토리 글쓰기 가이드",
+    "alt": "초안 작성 시각과 제목, 다시 불러오는 버튼이 보이는 임시저장 목록",
+    "width": 1440,
+    "height": 870
+  },
+  "/media/programs/unity-korea-island-tide-house.webp": {
+    "source": "https://github.com/NAMUORI00/JejuTideHouse/blob/8004cc30bdb4182b398b7b830b14ecc0224881d0/Previews/01-open-water.jpg",
+    "credit": "제작자 NAMUORI00의 공개 프로젝트 미리보기. 제작자 본인의 블로그에 재게재. 크기 및 WebP 형식만 조정.",
+    "alt": "바다 위에 떠 있는 이층집과 건물 둘레의 나무 갑판",
+    "width": 1120,
+    "height": 700
+  },
+  "/media/programs/vrchat-cozy-loft-window-seat.webp": {
+    "source": "https://github.com/NAMUORI00/JejuCozyLoft/blob/72dd0b9650a2e1a31e323d8a978ef36f41376287/docs/gallery/window-seat.jpg",
+    "credit": "제작자 NAMUORI00의 공개 프로젝트 갤러리. 제작자 본인의 블로그에 재게재. 사진 크기 및 WebP 형식만 조정.",
+    "alt": "낮은 나무 벤치에 놓인 세 방석과 창밖의 제주 마을",
+    "width": 1120,
+    "height": 630
+  }
+}
