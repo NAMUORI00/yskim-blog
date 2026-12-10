@@ -56,7 +56,7 @@ test("the left rail shows the Notion profile, search, navigation, categories, li
   assert.match(rail, /data-theme-set="dark"/);
   assert.match(profile, /findPage\("profile"\)/);
   assert.match(profile, /findPage\("links"\)/);
-  assert.match(profile, /profilePage\?\.data\.profile_name \|\| gh\.name/);
+  assert.match(profile, /profilePage\?\.data\.profile_name \|\| SITE\.author/);
   assert.match(profile, /profilePage\?\.data\.profile_address \|\| SITE\.location/);
   assert.match(profile, /\{ label: "Portfolio", href: SITE\.portfolio, note: "" \}/);
 });
