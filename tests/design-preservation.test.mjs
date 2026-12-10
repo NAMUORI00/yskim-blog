@@ -76,7 +76,7 @@ test("RSS, robots, sitemap, and SEO stay wired as before", async () => {
   assert.match(base, /rel="alternate" type="application\/rss\+xml"/);
   assert.match(seo, /application\/ld\+json/);
   assert.match(config, /trailingSlash: "always"/);
-  assert.match(config, /sitemap\(\)/);
+  assert.match(config, /legacy\.integration, sitemap\(\{ filter: legacy\.filter \}\)/);
   assert.match(config, /rehypeKatex/);
 });
 
