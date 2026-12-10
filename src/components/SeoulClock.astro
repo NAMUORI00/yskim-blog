@@ -31,6 +31,8 @@ const namesSeoul = /^(?:Seoul(?:,\s*(?:South )?Korea)?|서울(?:특별시)?(?:,\
       timeZone: "Asia/Seoul", hour: "2-digit", minute: "2-digit", second: "2-digit", hourCycle: "h23",
     });
     const mobile = window.matchMedia("(max-width: 768px)");
+    const page = document.documentElement;
+    let coveredByMap = page.classList.contains("has-km-dialog");
     // Giscus watches for inserted elements. Keep the same text node as the seconds change.
     const digits = document.createTextNode("");
     time.append(digits);
@@ -46,6 +48,7 @@ const namesSeoul = /^(?:Seoul(?:,\s*(?:South )?Korea)?|서울(?:특별시)?(?:,\
         return;
       }
       window.clearTimeout(timer);
+      if (coveredByMap) return;
       const now = Date.now();
       const label = formatter.format(now);
       if (digits.data !== label) digits.data = label;
@@ -58,6 +61,13 @@ const namesSeoul = /^(?:Seoul(?:,\s*(?:South )?Korea)?|서울(?:특별시)?(?:,\
     window.addEventListener("pagehide", pause);
     mobile.addEventListener("change", tick);
     new MutationObserver(tick).observe(drawer, { attributes: true, attributeFilter: ["class"] });
+    new MutationObserver(() => {
+      const covered = page.classList.contains("has-km-dialog");
+      if (covered !== coveredByMap) {
+        coveredByMap = covered;
+        tick();
+      }
+    }).observe(page, { attributes: true, attributeFilter: ["class"] });
     tick();
   }
 </script>
