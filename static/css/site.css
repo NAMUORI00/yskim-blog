@@ -457,25 +457,11 @@ html.theme-dark .rail-avatar img {
   list-style: none;
 }
 
-.rail-nav a {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  min-height: 34px;
-  padding: 0.3rem 0;
-  color: var(--muted);
-  font-size: clamp(0.84rem, 0.9vw, 0.94rem);
-  text-decoration: none;
-  transition: color 0.18s ease;
-}
-
-.rail-nav__line {
-  flex-shrink: 0;
-  width: 16px;
-  height: 1px;
-  margin-top: 1px;
-  background: transparent;
-  transition: background 0.2s ease;
+.rail-directory {
+  --rail-leading: 32px;
+  --rail-inset: 0.5rem;
+  display: grid;
+  gap: 0.65rem;
 }
 
 .rail-nav__icon {
@@ -489,29 +475,12 @@ html.theme-dark .rail-avatar img {
   stroke-linejoin: round;
 }
 
-.rail-nav__label {
-  flex: 1 1 auto;
-}
-
-.rail-nav a:hover,
-.rail-nav a:focus-visible,
-.rail-nav a.is-active {
-  color: var(--accent);
-}
-
-.rail-nav a.is-active {
-  font-weight: 600;
-}
-
-.rail-nav a.is-active .rail-nav__line {
-  background: var(--accent);
-}
-
 .rail-count {
   color: var(--faint);
   font-family: var(--font-mono);
   font-size: 0.6875rem;
   font-weight: 400;
+  font-variant-numeric: tabular-nums;
 }
 
 .rail-section {
@@ -531,41 +500,58 @@ html.theme-dark .rail-avatar img {
   text-transform: uppercase;
 }
 
+.rail-section--categories {
+  gap: 0.25rem;
+  padding-top: 0.65rem;
+}
+
+.rail-section--categories > h2 {
+  padding-inline-start: calc(var(--rail-leading) + var(--rail-inset));
+}
+
+.rail-nav a,
 .rail-category-list a {
   display: flex;
-  align-items: baseline;
+  align-items: center;
   justify-content: space-between;
   gap: var(--space-2);
-  min-height: 30px;
-  padding: 0.25rem 0.5rem 0.25rem 0.6rem;
+  min-height: var(--rail-leading);
+  padding: 0.25rem var(--rail-inset);
   color: var(--sub);
-  border-left: 2px solid transparent;
-  border-radius: 0 3px 3px 0;
+  border-radius: 4px;
   font-size: var(--font-sm);
   line-height: 1.45;
   text-decoration: none;
   transition: color 0.15s ease, background 0.15s ease, border-color 0.15s ease;
 }
 
-.rail-category-list a:hover,
-.rail-category-list a:focus-visible,
-.rail-category-list a.is-active {
+.rail-directory a:is(:hover, :focus-visible, .is-active) {
   color: var(--accent);
   background: var(--accent-soft);
-  border-left-color: var(--accent);
 }
 
-.rail-category-list a.is-active {
+.rail-directory a.is-active {
   font-weight: 600;
+  box-shadow: inset 2px 0 var(--accent);
+}
+
+.rail-nav a {
+  display: grid;
+  grid-template-columns: var(--rail-leading) minmax(0, 1fr) auto;
+  column-gap: var(--rail-inset);
+  padding-inline-start: 0;
+}
+
+.rail-nav__icon {
+  justify-self: center;
 }
 
 .rail-branch {
-  --disclosure-size: 30px;
   position: relative;
 }
 
-.rail-branch--folder > a {
-  margin-inline-start: var(--disclosure-size);
+.rail-branch > .rail-branch__parent {
+  padding-inline-start: calc(var(--rail-leading) + var(--rail-inset));
 }
 
 .rail-branch summary {
@@ -574,8 +560,8 @@ html.theme-dark .rail-avatar img {
   inset-inline-start: 0;
   display: grid;
   place-items: center;
-  width: var(--disclosure-size);
-  height: var(--disclosure-size);
+  width: var(--rail-leading);
+  height: var(--rail-leading);
   color: var(--muted);
   border-radius: 3px;
   list-style: none;
@@ -588,8 +574,8 @@ html.theme-dark .rail-avatar img {
 .rail-branch details[open] > summary svg { transform: rotate(90deg); }
 
 .rail-branch__children {
-  margin: 0 0 0.25rem calc(var(--disclosure-size) / 2);
-  padding: 0 0 0 0.7rem;
+  margin: 0 0 0.25rem calc(var(--rail-leading) + var(--rail-inset));
+  padding: 0 0 0 0.65rem;
   border-inline-start: 1px solid var(--line);
   list-style: none;
 }
@@ -598,7 +584,7 @@ html.theme-dark .rail-avatar img {
 .rail-branch__children a::before {
   content: "";
   position: absolute;
-  inset-inline-start: calc(-0.7rem - 2px);
+  inset-inline-start: calc(-0.65rem - 1px);
   top: 50%;
   width: 0.6rem;
   border-block-start: 1px solid var(--line);
@@ -2215,6 +2201,12 @@ body.theme-dark .chroma .s {
   font-size: 0.75rem;
 }
 
+.search-result-meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.2rem 0.8rem;
+}
+
 .search-result strong {
   color: var(--heading);
   font-size: 0.9375rem;
@@ -2455,7 +2447,7 @@ body.theme-dark .chroma .s {
 
 /* Touch screens keep text sizes and widen what you press to 44px. */
 @media (pointer: coarse) {
-  .rail-branch { --disclosure-size: 44px; }
+  .rail-directory { --rail-leading: 44px; }
   .rail-nav a,
   .rail-category-list a,
   .profile-link-list a,

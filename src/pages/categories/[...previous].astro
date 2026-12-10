@@ -13,7 +13,7 @@ export async function getStaticPaths() {
 
 const { archive } = Astro.props;
 const taxonomy = await getTaxonomy();
-const title = archive.parent ? `${archive.title} · ${archive.parent.label}` : archive.title;
+const title = archive.parent ? `${archive.parent.label}의 ${archive.title}` : archive.title;
 ---
 
 <Base title={archive.page === 1 ? title : `${title} (${archive.page}페이지)`}>

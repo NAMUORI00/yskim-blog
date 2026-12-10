@@ -19,7 +19,7 @@ const { posts, page, pages } = Astro.props;
 const taxonomy = await getTaxonomy();
 const category = taxonomy.categoryById.get(Astro.params.category!)!;
 const child = category.children.find((item) => item.slug === Astro.params.child)!;
-const title = `${child.label} · ${category.label}`;
+const title = `${category.label}의 ${child.label}`;
 ---
 
 <Base title={page > 1 ? `${title} (${page}페이지)` : title} description={title}>

@@ -36,7 +36,17 @@ import { SITE, UI } from "../config";
       const meta = document.createElement("span");
       meta.className = "search-result-meta";
       const path = [item.categories.join(", "), item.subcategories.join(", ")].filter(Boolean).join(" › ");
-      meta.textContent = [item.date, path].filter(Boolean).join(" · ");
+      if (item.date) {
+        const date = document.createElement("time");
+        date.dateTime = item.date;
+        date.textContent = item.date;
+        meta.append(date);
+      }
+      if (path) {
+        const category = document.createElement("span");
+        category.textContent = path;
+        meta.append(category);
+      }
       const title = document.createElement("strong");
       title.textContent = item.title;
       link.append(meta, title);

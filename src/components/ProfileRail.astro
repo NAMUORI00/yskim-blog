@@ -40,64 +40,65 @@ const currentPost = path.startsWith("/posts/") ? taxonomy.bySlug.get(Astro.param
       <div id="rail-search-results" class="rail-search__results" hidden data-rail-search-results></div>
     </div>}
 
-    <nav class="rail-nav" aria-label="주요 메뉴">
-      <ul>
-        {nav.map((item) => (
-          <li>
-            <a href={item.href} class={item.active ? "is-active" : undefined} aria-current={item.active ? "page" : undefined}>
-              <span class="rail-nav__line" aria-hidden="true"></span>
-              <svg class="rail-nav__icon" viewBox="0 0 24 24" aria-hidden="true">
-                {item.icon === "home" && <path d="M4 11 12 4l8 7M6 9.5V20h12V9.5" />}
-                {item.icon === "list" && <path d="M8 6h12M8 12h12M8 18h12M4 6h.01M4 12h.01M4 18h.01" />}
-              </svg>
-              <span class="rail-nav__label">{item.label}</span>
-              {typeof item.count === "number" && <span class="rail-count">{item.count}</span>}
-            </a>
-          </li>
-        ))}
-      </ul>
-    </nav>
-
-    <section class="rail-section" aria-labelledby="rail-categories-title">
-      <h2 id="rail-categories-title" class="rail-section-title">{UI.categories}</h2>
-      {categories.length > 0 ? (
-        <ul class="rail-category-list">
-          {categories.map((category) => {
-            const open = isActive(category.url!) || currentPost?.categoryIds.includes(category.id);
-            const parentPage = path === category.url || path.startsWith(category.url + "page/");
-            return (
-              <li class:list={["rail-branch", { "rail-branch--folder": category.children.length > 0 }]}>
-                <a href={category.url} class:list={["rail-branch__parent", { "is-active": parentPage }]} aria-current={parentPage ? "location" : undefined}>
-                  <span>{category.label}</span>
-                  <span class="rail-count">{category.count}</span>
-                </a>
-                {category.children.length > 0 && (
-                  <details open={open}>
-                    <summary>
-                      <span class="sr-only">{category.label} 하위 카테고리</span>
-                      <svg viewBox="0 0 12 12" aria-hidden="true"><path d="m4 2 4 4-4 4" /></svg>
-                    </summary>
-                    <ul class="rail-branch__children">
-                      {category.children.map((child) => {
-                        const selected = isActive(child.url);
-                        const containsPost = currentPost?.childCategories.some((item) => item.url === child.url);
-                        return (
-                          <li><a href={child.url} class:list={{ "is-active": selected || containsPost }} aria-current={selected ? "location" : undefined}>
-                            <span>{child.label}</span><span class="rail-count">{child.count}</span>
-                          </a></li>
-                        );
-                      })}
-                    </ul>
-                  </details>
-                )}
-              </li>
-            );
-          })}
+    <div class="rail-directory">
+      <nav class="rail-nav" aria-label="주요 메뉴">
+        <ul>
+          {nav.map((item) => (
+            <li>
+              <a href={item.href} class={item.active ? "is-active" : undefined} aria-current={item.active ? "page" : undefined}>
+                <svg class="rail-nav__icon" viewBox="0 0 24 24" aria-hidden="true">
+                  {item.icon === "home" && <path d="M4 11 12 4l8 7M6 9.5V20h12V9.5" />}
+                  {item.icon === "list" && <path d="M8 6h12M8 12h12M8 18h12M4 6h.01M4 12h.01M4 18h.01" />}
+                </svg>
+                <span class="rail-nav__label">{item.label}</span>
+                {typeof item.count === "number" && <span class="rail-count">{item.count}</span>}
+              </a>
+            </li>
+          ))}
         </ul>
-      ) : (
-        <p class="rail-empty">{UI.noCategories}</p>
-      )}
-    </section>
+      </nav>
+
+      <section class="rail-section rail-section--categories" aria-labelledby="rail-categories-title">
+        <h2 id="rail-categories-title" class="rail-section-title">{UI.categories}</h2>
+        {categories.length > 0 ? (
+          <ul class="rail-category-list">
+            {categories.map((category) => {
+              const open = isActive(category.url!) || currentPost?.categoryIds.includes(category.id);
+              const parentPage = path === category.url || path.startsWith(category.url + "page/");
+              return (
+                <li class:list={["rail-branch", { "rail-branch--folder": category.children.length > 0 }]}>
+                  <a href={category.url} class:list={["rail-branch__parent", { "is-active": parentPage }]} aria-current={parentPage ? "location" : undefined}>
+                    <span>{category.label}</span>
+                    <span class="rail-count">{category.count}</span>
+                  </a>
+                  {category.children.length > 0 && (
+                    <details open={open}>
+                      <summary>
+                        <span class="sr-only">{category.label} 하위 카테고리</span>
+                        <svg viewBox="0 0 12 12" aria-hidden="true"><path d="m4 2 4 4-4 4" /></svg>
+                      </summary>
+                      <ul class="rail-branch__children">
+                        {category.children.map((child) => {
+                          const selected = isActive(child.url);
+                          const containsPost = currentPost?.childCategories.some((item) => item.url === child.url);
+                          return (
+                            <li><a href={child.url} class:list={{ "is-active": selected || containsPost }} aria-current={selected ? "location" : undefined}>
+                              <span>{child.label}</span><span class="rail-count">{child.count}</span>
+                            </a></li>
+                          );
+                        })}
+                      </ul>
+                    </details>
+                  )}
+                </li>
+              );
+            })}
+          </ul>
+        ) : (
+          <p class="rail-empty">{UI.noCategories}</p>
+        )}
+      </section>
+    </div>
 
     {profile.links.length > 0 && (
       <section class="rail-section" aria-labelledby="rail-links-title">
