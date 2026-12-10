@@ -1,0 +1,40 @@
+---
+import recordings from "../lib/demo-recordings.json";
+import { SITE } from "../config";
+
+interface Props { url: string; caption?: string }
+const { url, caption } = Astro.props;
+const source = new URL(url);
+const local = source.origin === new URL(SITE.url).origin;
+const recording = local ? recordings.find((item) => item.video === source.pathname) : undefined;
+const videoUrl = local ? source.pathname + source.search : url;
+---
+<section id="demo" aria-labelledby="demo-title">
+  <h2 id="demo-title">{recording?.title || "실행 영상"}</h2>
+  <figure>
+    <video controls playsinline preload="none" poster={recording?.poster}
+      width={recording?.width} height={recording?.height} src={videoUrl}
+      aria-labelledby="demo-title" aria-describedby={caption ? "demo-description" : undefined}>
+      <a href={videoUrl}>영상 파일 열기</a>
+    </video>
+    <figcaption>
+      {caption && <p id="demo-description">{caption}</p>}
+      <div class="demo-links">
+        {recording && <span>{recording.seconds}초 · 무음</span>}
+        {recording && <a href={recording.poster}>정지 화면 크게 보기</a>}
+        {recording && <a href={recording.source}>{recording.sourceLabel}</a>}
+        <a href={videoUrl}>영상 파일 열기</a>
+      </div>
+    </figcaption>
+  </figure>
+</section>
+
+<style>
+  section { margin-block: 3rem 2rem; scroll-margin-block-start: 5rem; }
+  h2 { font-size: 1.25rem; line-height: 1.5; margin-bottom: .8rem; }
+  figure { margin: 0; }
+  video { display: block; width: 100%; height: auto; border-radius: .45rem; background: #18201c; }
+  figcaption p { margin: .8rem 0 .4rem; max-width: 65ch; line-height: 1.75; }
+  .demo-links { display: flex; flex-wrap: wrap; gap: .4rem 1rem; align-items: baseline; font-size: .88rem; }
+  .demo-links a { text-decoration: underline; text-underline-offset: .2em; }
+</style>

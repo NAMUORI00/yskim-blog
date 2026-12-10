@@ -14,6 +14,8 @@ const DEFAULT_PROPERTIES = {
   tags: "Tags",
   summary: "Summary",
   cover: "Cover",
+  demoVideo: "시연 영상",
+  demoCaption: "시연 설명",
   canonical: "Canonical",
   comments: "Comments",
   type: "Type",
@@ -112,6 +114,14 @@ export function pageToPost(page, propertyNames = DEFAULT_PROPERTIES) {
     throw new Error(`Notion page ${page.id} is missing required fields: ${missing.join(", ")}`);
   }
 
+  const demoUrl = readUrl(properties[propertyNames.demoVideo]);
+  if (demoUrl) {
+    if (new URL(demoUrl).protocol !== "https:") {
+      throw new Error(`Demo video on ${post.slug} needs an HTTPS URL`);
+    }
+    post.demoUrl = demoUrl;
+    post.demoCaption = readPlainText(properties[propertyNames.demoCaption]);
+  }
   return post;
 }
 
@@ -129,6 +139,10 @@ export function buildPostDocument(post, markdownBody) {
     ...post.tags.map((tag) => `  - ${yamlString(tag)}`),
     `summary: ${yamlString(post.summary)}`,
     `cover: ${yamlString(post.cover ?? "")}`,
+    ...(post.demoUrl ? [
+      `demo_url: ${yamlString(post.demoUrl)}`,
+      `demo_caption: ${yamlString(post.demoCaption ?? "")}`,
+    ] : []),
     `canonical: ${yamlString(post.canonical ?? "")}`,
     `comments: ${post.comments ? "true" : "false"}`,
     `notion_id: ${yamlString(post.notionId)}`,

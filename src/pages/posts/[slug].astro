@@ -5,6 +5,7 @@ import ReadingProgress from "../../components/ReadingProgress.svelte";
 import Comments from "../../components/Comments.astro";
 import AffiliateDisclosure from "../../components/AffiliateDisclosure.astro";
 import RelatedPosts from "../../components/RelatedPosts.astro";
+import PostDemo from "../../components/PostDemo.astro";
 import { SITE } from "../../config";
 import { getPublishedPosts, getTaxonomy } from "../../lib/posts";
 import { adjacentPosts, relatedPosts, UNCATEGORIZED_ID } from "../../lib/taxonomy.mjs";
@@ -63,6 +64,7 @@ const breadcrumb = [
       <p class="article-meta">
         <time datetime={dateStr}>{dateStr}</time>
         {categories.map((category) => <a href={category.url}>{category.label}</a>)}
+        {d.demo_url && <a href="#demo">실행 영상 보기 ↓</a>}
       </p>
       {post.childCategories.length > 0 && (
         <nav class="facet-list" aria-label="하위 카테고리">
@@ -85,6 +87,7 @@ const breadcrumb = [
       {isAffiliate && <AffiliateDisclosure />}
       <Content />
     </div>
+    {d.demo_url && <PostDemo url={d.demo_url} caption={d.demo_caption} />}
     <RelatedPosts related={related} newer={newer} older={older} />
     {d.comments && <Comments />}
   </article>

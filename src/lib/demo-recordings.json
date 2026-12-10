@@ -1,0 +1,52 @@
+[
+  {
+    "video": "/media/demos/smartfarm-approval-demo.mp4",
+    "poster": "/media/demos/smartfarm-approval-demo.webp",
+    "title": "온도계가 65°C를 가리킬 때",
+    "source": "https://namuori00.github.io/smartfarm-adaptive-rag/",
+    "sourceLabel": "스마트팜 데모 열기",
+    "width": 1280,
+    "height": 800,
+    "seconds": 10
+  },
+  {
+    "video": "/media/demos/orvia-shared-accounts.mp4",
+    "poster": "/media/demos/orvia-shared-accounts.webp",
+    "title": "한 컨테이너를 쓰는 두 계정",
+    "source": "https://github.com/NAMUORI00/gpu-server-portal/blob/39af6cfa06a656157b5bb326154b1943c96000eb/README.ko.md",
+    "sourceLabel": "오르비아 프로젝트 설명",
+    "width": 1280,
+    "height": 800,
+    "seconds": 12
+  },
+  {
+    "video": "/media/demos/music-splitter.mp4",
+    "poster": "/media/demos/music-splitter.webp",
+    "title": "노래 한 곡이 여러 재생기로 나뉘는 순간",
+    "source": "https://github.com/NAMUORI00/music-splitter-web/blob/df7c3a150249f08b17684a9c49f6dfe8f24387f5/README.md",
+    "sourceLabel": "프로젝트와 원본 영상",
+    "width": 960,
+    "height": 720,
+    "seconds": 12
+  },
+  {
+    "video": "/media/demos/etf-empty-filters.mp4",
+    "poster": "/media/demos/etf-empty-filters.webp",
+    "title": "조건은 두 개인데 결과는 0개인 화면",
+    "source": "https://etf.namuori.net/",
+    "sourceLabel": "ETF 탐색 화면 열기",
+    "width": 1280,
+    "height": 800,
+    "seconds": 12
+  },
+  {
+    "video": "/media/demos/quiz-review-score.mp4",
+    "poster": "/media/demos/quiz-review-score.webp",
+    "title": "틀린 문제를 다시 풀면 처음 점수도 바뀔까",
+    "source": "https://github.com/NAMUORI00/js-quiz-app/blob/41fb355794340a19642af49d37f746a5802344a9/README.md",
+    "sourceLabel": "퀴즈 앱과 원본 시연",
+    "width": 884,
+    "height": 742,
+    "seconds": 11
+  }
+]

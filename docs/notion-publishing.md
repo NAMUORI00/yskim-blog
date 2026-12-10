@@ -45,6 +45,7 @@ Each post row should provide these database properties:
 - `CommentsEnabled`
 - `Featured`
 - `Series`
+- `시연 영상` (optional URL) points to a playable HTTPS video file. `시연 설명` (optional text) describes the action, its result, and the origin of the data. Readers start playback themselves. For recordings hosted here, place the MP4 and WebP poster in `static/media/demos/` and add the source credit and dimensions to `src/lib/demo-recordings.json`.
 
 The simplest stable version is one Notion database row per post, with the post
 body in the row page.

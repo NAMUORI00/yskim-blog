@@ -126,6 +126,18 @@ test("maps Notion page properties to Hugo post metadata", () => {
   });
 });
 
+test("exports optional Notion demo video and its caption together", () => {
+  const post = pageToPost({ ...notionPage, properties: {
+    ...notionPage.properties,
+    "시연 영상": { type: "url", url: "https://example.com/demo.mp4" },
+    "시연 설명": { type: "rich_text", rich_text: [{ plain_text: "예제 계정을 확인한다." }] },
+  } });
+  const doc = buildPostDocument(post, "본문");
+  assert.match(doc, /demo_url: "https:\/\/example\.com\/demo\.mp4"/);
+  assert.match(doc, /demo_caption: "예제 계정을 확인한다\."/);
+  assert.doesNotMatch(buildPostDocument(pageToPost(notionPage), "본문"), /demo_url|demo_caption/);
+});
+
 test("maps B-schema Posts DB columns to Hugo post metadata", () => {
   const postPage = {
     id: "post-b-schema",

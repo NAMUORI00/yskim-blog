@@ -17,6 +17,8 @@ const posts = defineCollection({
     summary: z.string().optional().default(""),
     cover: z.string().optional().default(""),
     canonical: z.string().optional().default(""),
+    demo_url: z.string().url().startsWith("https://").optional(),
+    demo_caption: z.string().optional(),
     comments: z.boolean().default(true),
     notion_id: z.string().optional(),
     generated_by: z.string().optional(),
