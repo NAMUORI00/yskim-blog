@@ -206,7 +206,7 @@
   "/media/programs/extra-finviz-real.webp": {
     "source": "https://apps.apple.com/us/app/finviz/id6761907341",
     "credit": "Finviz.com이 Apple App Store에 게시한 공식 제품 소개 화면",
-    "alt": "FINVIZ 앱 소개 화면의 Stock Screener 아래에 종목 기호, 시가총액, 가격 열이 보인다.",
+    "alt": "FINVIZ 모바일 Stock Screener에서 Ticker(종목 기호), Market Cap(시가총액), P/E(주가수익비율) 열이 보인다.",
     "width": 221,
     "height": 480
   },
@@ -398,7 +398,7 @@
   "/media/programs/tistory-discussion.webp": {
     "source": "https://notice.tistory.com/2644",
     "credit": "티스토리 공식 공지",
-    "alt": "게시물 밖에서 글과 답글이 이어지는 티스토리 방명록",
+    "alt": "‘댓글 99’ 목록에서 고정한 댓글과 특정 작성자를 지목한 답글을 보여 주는 티스토리 예시",
     "width": 1434,
     "height": 1050
   },
@@ -419,7 +419,7 @@
   "/media/programs/tistory-write.webp": {
     "source": "https://notice.tistory.com/2480",
     "credit": "티스토리 글쓰기 가이드",
-    "alt": "초안 작성 시각과 제목, 다시 불러오는 버튼이 보이는 임시저장 목록",
+    "alt": "날짜와 초안 제목 목록 아래에 ‘취소’와 ‘임시저장하기’ 버튼이 보이는 티스토리 화면",
     "width": 1440,
     "height": 870
   },

@@ -6,6 +6,7 @@ import sitemap from "@astrojs/sitemap";
 import remarkMath from "remark-math";
 import rehypeKatex from "rehype-katex";
 import { legacySitemap } from "./src/lib/legacy-sitemap.mjs";
+import { notionFigures } from "./src/lib/notion-figures.mjs";
 
 const legacy = legacySitemap();
 
@@ -27,7 +28,7 @@ export default defineConfig({
     processor: unified({
       smartypants: false,
       remarkPlugins: [remarkMath],
-      rehypePlugins: [rehypeKatex],
+      rehypePlugins: [rehypeKatex, notionFigures],
     }),
   },
 });

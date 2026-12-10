@@ -1698,6 +1698,21 @@ body.theme-dark .chroma .s {
   line-height: 1.6;
 }
 
+.content .notion-figure > a {
+  display: block;
+  width: fit-content;
+  max-width: 100%;
+  margin-inline: auto;
+  cursor: zoom-in;
+}
+.content .notion-figure img { margin: 0; }
+.content .notion-figure figcaption {
+  margin: .55rem auto 0;
+  max-width: 68ch;
+  text-align: start;
+  line-height: 1.6;
+}
+
 /* PDF preview + file attachment cards (Notion pdf/file blocks). */
 .content figure.pdf-embed {
   padding: var(--space-2);
