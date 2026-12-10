@@ -548,19 +548,18 @@ translationKey: "posts"
   await writeIfMissing(
     path.join(root, "content", "pages", "about.md"),
     `---
-title: "소개"
+title: "블로그 운영 안내"
 date: 2026-06-12
 draft: false
 slug: "about"
 tags:
   - meta
-summary: "이 블로그와 Notion 기반 발행 워크플로 소개."
+summary: "노션에 쓴 글이 나무가든에 오르는 과정을 소개합니다."
 translationKey: "about"
 ---
 
-이 블로그는 Notion을 CMS와 편집 공간으로 사용하고 Hugo로 공개 사이트를 렌더링합니다.
-
-Notion은 글의 단일 원본이며, GitHub Actions는 발행 상태의 글을 가져와 Hugo Markdown과 정적 이미지 산출물로 재생성합니다.
+노션에서 글을 쓰고 발행 상태로 바꾸면 GitHub Actions가 원고와 그림을 가져옵니다.
+Astro가 원고를 웹페이지로 만들고 Cloudflare Pages가 독자에게 전합니다.
 `,
   );
 }

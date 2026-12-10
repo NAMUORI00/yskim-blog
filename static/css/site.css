@@ -275,11 +275,19 @@ main:focus {
   gap: 0.35rem;
 }
 
+.rail-identity__top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  width: 100%;
+  margin-bottom: 0.5rem;
+}
+
 .rail-avatar {
   display: block;
   width: clamp(64px, 5.6vw, 84px);
   height: clamp(64px, 5.6vw, 84px);
-  margin-bottom: 0.5rem;
   overflow: hidden;
   border: 1px solid var(--line);
   border-radius: 50%;
@@ -323,6 +331,7 @@ html.theme-dark .rail-avatar img {
 
 .rail-place {
   display: inline-flex;
+  flex-wrap: wrap;
   align-items: center;
   gap: 6px;
   max-width: 100%;
@@ -334,6 +343,14 @@ html.theme-dark .rail-avatar img {
   border-radius: 3px;
   font-family: var(--font-mono);
   font-size: 0.6875rem;
+}
+
+.rail-place__address {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+  overflow-wrap: anywhere;
 }
 
 .rail-place__dot {
@@ -532,7 +549,6 @@ html.theme-dark .rail-avatar img {
 
 .rail-directory a.is-active {
   font-weight: 600;
-  box-shadow: inset 2px 0 var(--accent);
 }
 
 .rail-directory a.is-active .rail-count { color: var(--accent); }
@@ -660,46 +676,34 @@ html.theme-dark .rail-avatar img {
   word-break: break-word;
 }
 
-.rail-prefs {
-  margin-top: auto;
-  padding-top: var(--space-3);
-}
-
 .theme-switch {
-  display: flex;
-  width: 100%;
-  min-height: 32px;
-  overflow: hidden;
+  display: inline-flex;
+  flex-shrink: 0;
+  padding: 2px;
+  gap: 2px;
   border: 1px solid var(--line);
-  border-radius: var(--radius-sm);
+  border-radius: 999px;
   background: var(--bg);
 }
 
 .theme-switch button {
   appearance: none;
-  display: inline-flex;
-  flex: 1 1 0;
-  align-items: center;
-  justify-content: center;
-  gap: 6px;
-  min-width: 0;
-  padding: 0 8px;
+  display: grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  padding: 0;
   color: var(--muted);
   background: transparent;
   border: 0;
-  font-family: var(--font-mono);
-  font-size: 0.6875rem;
+  border-radius: 50%;
   cursor: pointer;
   transition: background 0.15s ease, color 0.15s ease;
 }
 
-.theme-switch button + button {
-  border-left: 1px solid var(--line);
-}
-
 .theme-switch svg {
-  width: 13px;
-  height: 13px;
+  width: 16px;
+  height: 16px;
   fill: none;
   stroke: currentColor;
   stroke-width: 2;
@@ -714,13 +718,13 @@ html.theme-dark .rail-avatar img {
 }
 
 .theme-switch button:focus-visible {
-  box-shadow: inset 0 0 0 1px var(--accent);
+  outline: 2px solid var(--accent);
+  outline-offset: -2px;
 }
 
 .theme-switch button[aria-pressed="true"] {
   color: var(--accent);
   background: var(--accent-soft);
-  font-weight: 600;
 }
 
 /* ── mobile header + drawer (≤ 768px) ───────────────────────── */
@@ -1377,13 +1381,6 @@ a.pagination__page:hover,
   width: 100%;
   max-height: 320px;
   object-fit: cover;
-}
-
-.profile-bio--about {
-  margin: 0.4rem 0 0;
-  color: var(--sub);
-  font-size: 0.9375rem;
-  line-height: 1.7;
 }
 
 /* ── reading content (Notion blocks) ────────────────────────── */
@@ -2315,6 +2312,13 @@ body.theme-dark .chroma .s {
 }
 
 @media (max-width: 768px) {
+  .mobile-actions .icon-button,
+  .nav-toggle,
+  .theme-switch button {
+    min-width: 44px;
+    min-height: 44px;
+  }
+
   .rail-search {
     display: none;
   }
@@ -2455,11 +2459,11 @@ body.theme-dark .chroma .s {
   .profile-link-list a,
   .pagination__step,
   .pagination__page,
-  .facet-list a,
-  .theme-switch {
+  .facet-list a {
     min-height: 2.75rem;
   }
 
+  .theme-switch button,
   .icon-button,
   .nav-toggle {
     width: 44px;

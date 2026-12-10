@@ -1,0 +1,63 @@
+---
+interface Props { address: string; }
+const { address } = Astro.props;
+const namesSeoul = /^(?:Seoul(?:,\s*(?:South )?Korea)?|서울(?:특별시)?(?:,\s*(?:대한민국|한국))?)$/i.test(address.trim());
+---
+
+<span class="rail-clock" data-seoul-clock role="timer" aria-live="off" hidden>
+  <span class={namesSeoul ? "sr-only" : undefined}>서울 시각</span>
+  <time></time> <span>KST</span>
+</span>
+
+<style>
+  .rail-clock:not([hidden]) {
+    display: inline-flex;
+    align-items: baseline;
+    gap: .35em;
+    white-space: nowrap;
+  }
+  time {
+    font-variant-numeric: tabular-nums;
+    min-width: 8ch;
+  }
+</style>
+
+<script>
+  const clock = document.querySelector<HTMLElement>("[data-seoul-clock]");
+  const time = clock?.querySelector("time");
+  const drawer = clock?.closest("[data-drawer]");
+  if (clock && time && drawer) {
+    const formatter = new Intl.DateTimeFormat("en-GB", {
+      timeZone: "Asia/Seoul", hour: "2-digit", minute: "2-digit", second: "2-digit", hourCycle: "h23",
+    });
+    const mobile = window.matchMedia("(max-width: 768px)");
+    // Giscus watches for inserted elements. Keep the same text node as the seconds change.
+    const digits = document.createTextNode("");
+    time.append(digits);
+    let timer: number;
+
+    const pause = () => {
+      window.clearTimeout(timer);
+      clock.hidden = true;
+    };
+    const tick = () => {
+      if (document.hidden || (mobile.matches && !drawer.classList.contains("is-open"))) {
+        pause();
+        return;
+      }
+      window.clearTimeout(timer);
+      const now = Date.now();
+      const label = formatter.format(now);
+      if (digits.data !== label) digits.data = label;
+      clock.hidden = false;
+      timer = window.setTimeout(tick, 1000 - (now % 1000));
+    };
+
+    document.addEventListener("visibilitychange", tick);
+    window.addEventListener("pageshow", tick);
+    window.addEventListener("pagehide", pause);
+    mobile.addEventListener("change", tick);
+    new MutationObserver(tick).observe(drawer, { attributes: true, attributeFilter: ["class"] });
+    tick();
+  }
+</script>

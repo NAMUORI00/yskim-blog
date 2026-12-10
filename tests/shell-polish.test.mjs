@@ -52,8 +52,9 @@ test("the left rail shows the Notion profile, search, navigation, categories, li
   assert.match(rail, /class="rail-nav" aria-label="주요 메뉴"/);
   assert.match(rail, /aria-current=\{item\.active \? "page" : undefined\}/);
   assert.match(rail, /<span class="rail-count">\{category\.count\}<\/span>/);
-  assert.match(rail, /data-theme-set="light"/);
-  assert.match(rail, /data-theme-set="dark"/);
+  const profileSection = rail.match(/<section class="rail-identity"[^>]*>([\s\S]*?)<\/section>/)?.[1] ?? "";
+  assert.match(profileSection, /data-theme-set="light"/);
+  assert.match(profileSection, /data-theme-set="dark"/);
   assert.match(profile, /findPage\("profile"\)/);
   assert.match(profile, /findPage\("links"\)/);
   assert.match(profile, /profilePage\?\.data\.profile_name \|\| SITE\.author/);
