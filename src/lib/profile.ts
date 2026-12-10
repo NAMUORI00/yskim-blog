@@ -41,7 +41,7 @@ export async function getSiteProfile(): Promise<SiteProfile> {
     { label: "GitHub", href: gh.html_url, note: "" },
   ];
   return {
-    name: profilePage?.data.profile_name || gh.name,
+    name: profilePage?.data.profile_name || SITE.author,
     handle: (profilePage?.data.profile_handle || SITE.handle).replace(/^@+/, ""),
     address: profilePage?.data.profile_address || SITE.location,
     avatar: profilePage?.data.profile_avatar || gh.avatar_url,

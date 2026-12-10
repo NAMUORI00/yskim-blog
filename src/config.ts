@@ -1,7 +1,7 @@
 export const SITE = {
   title: "나무가든",
   description: "연구, 엔지니어링, 지식관리 노트를 기록하는 블로그.",
-  author: "yskim",
+  author: "나무오리",
   handle: "namuori",
   location: "Seoul, Korea",
   url: "https://blog.namuori.net",
@@ -46,5 +46,5 @@ export const UI = {
   recent: "최근 글",
   comments: "댓글",
   themeToggle: "화면 테마 전환",
-  footerCopyright: "© 2026 yskim (namuori)",
+  footerCopyright: `© 2026 ${SITE.author} (${SITE.handle})`,
 } as const;

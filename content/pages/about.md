@@ -29,7 +29,7 @@ GitHub Actions가 콘텐츠를 가져와 Markdown과 정적 이미지로 재생�
 
 ## 운영자
 
-- 이름: KIM YUSEOK
+- 활동명: 나무오리
 - GitHub: [@NAMUORI00](https://github.com/NAMUORI00)
 - 포트폴리오: [namuori.net](https://namuori.net/)
 

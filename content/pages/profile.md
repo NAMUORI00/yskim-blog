@@ -7,7 +7,7 @@ tags:
   - meta
 summary: "World Calling"
 comments: false
-profile_name: "KIM YUSEOK"
+profile_name: "나무오리"
 profile_handle: "namuori"
 profile_address: "Seoul, Korea"
 profile_avatar: "https://avatars.githubusercontent.com/u/46620366?v=4"
