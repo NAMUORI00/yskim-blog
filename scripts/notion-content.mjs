@@ -630,7 +630,7 @@ async function resolveDataSourceId(notion, databaseId) {
 }
 
 function installCustomTransformers(n2m, mediaMode = "download") {
-  n2m.setCustomTransformer("image", (block) => programScreenFigure(block.image));
+  n2m.setCustomTransformer("image", (block) => notionImageMarkdown(block.image));
   n2m.setCustomTransformer("equation", async (block) => {
     const expression = block?.equation?.expression?.trim();
     return expression ? `$$\n${expression}\n$$` : "";
@@ -782,6 +782,18 @@ function escapeHtmlAttribute(value) {
 
 // These screenshots already live with the site. Keep their stable paths and the
 // editor's visible credit, leaving other Notion image blocks to notion-to-md.
+export function notionImageMarkdown(image) {
+  const figure = programScreenFigure(image);
+  if (figure) return figure;
+  const caption = richTextToPlain(image?.caption);
+  const url = readObjectFileUrl(image);
+  // Literal brackets in plain Notion captions can close a Markdown image label
+  // before its destination. Character references keep the original accessible name.
+  if (!url || !(caption.includes("[") || caption.includes("]"))) return undefined;
+  const label = caption.replaceAll("&", "&amp;").replaceAll("[", "&#91;").replaceAll("]", "&#93;");
+  return `![${label}](${url})`;
+}
+
 export function programScreenFigure(image) {
   const source = image?.type === "external" && image.external?.url;
   const path = typeof source === "string" && /^https:\/\/blog\.namuori\.net(\/media\/programs\/(?:[\w-]+\/)*[\w-]+\.(?:webp|png|jpe?g))$/.exec(source)?.[1];

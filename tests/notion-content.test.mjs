@@ -4,6 +4,8 @@ import { mkdir, mkdtemp, readFile, writeFile } from "node:fs/promises";
 import { existsSync } from "node:fs";
 import { join } from "node:path";
 import { tmpdir } from "node:os";
+import { unified } from "unified";
+import remarkParse from "remark-parse";
 
 import {
   assertNoUnsupportedGeneratedMarkdown,
@@ -23,6 +25,7 @@ import {
   videoEmbedTag,
   videoFileTag,
   mediaSrc,
+  notionImageMarkdown,
   programScreenFigure,
   fileLinkTag,
   fileAttachmentTag,
@@ -37,6 +40,20 @@ import {
   POST_DB_PROPERTIES,
   SITE_DB_PROPERTIES,
 } from "../scripts/notion-content.mjs";
+
+test("plain bracketed image captions survive export and signed URL rewriting", () => {
+  const url = "https://secure.notion-static.com/object.png?X-Amz-Expires=3600";
+  const path = "/images/notion/formulas/image-3.png";
+  for (const alt of ["수식 셀은 [object Object]로 보인다.", "닫는 ]와 여는 [ 및 &#91;"]) {
+    const md = notionImageMarkdown({ type: "file", file: { url }, caption: [{ plain_text: alt }] });
+    assert.deepEqual(collectRemoteMarkdownAssets(md), [{ url, kind: "image" }]);
+    const output = rewriteMarkdownAssetUrls(md, new Map([[url, path]]));
+    const node = unified().use(remarkParse).parse(output).children[0].children[0];
+    assert.equal(node.type, "image");
+    assert.equal(node.alt, alt);
+    assert.equal(node.url, path);
+  }
+});
 
 test("an editorial screenshot keeps its published path, caption and source without renumbering Notion images", () => {
   const image = {
