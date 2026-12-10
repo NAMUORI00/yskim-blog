@@ -47,6 +47,8 @@ test("the left rail shows the Notion profile, search, navigation, categories, li
   assert.match(rail, /<aside id="profile-rail" class="profile-rail"/);
   assert.match(rail, /getSiteProfile\(\)/);
   assert.match(rail, /action="\/search\/" role="search"/);
+  assert.doesNotMatch(rail, /href: "\/search\/"|data-rail-search-index/);
+  assert.match(rail, /searchPosts\(items, query\)/);
   assert.match(rail, /class="rail-nav" aria-label="주요 메뉴"/);
   assert.match(rail, /aria-current=\{item\.active \? "page" : undefined\}/);
   assert.match(rail, /<span class="rail-count">\{category\.count\}<\/span>/);

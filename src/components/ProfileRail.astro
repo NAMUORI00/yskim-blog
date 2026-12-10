@@ -14,18 +14,8 @@ const nav = [
   { href: "/", label: UI.navHome, icon: "home", active: path === "/" },
   { href: "/posts/", label: UI.allPosts, icon: "list", active: path === "/posts/" || path.startsWith("/posts/page/"), count: taxonomy.posts.length },
   ...(about ? [{ href: "/pages/about/", label: about.data.title || UI.navAbout, icon: "user", active: path === "/pages/about/" }] : []),
-  { href: "/search/", label: UI.navSearch, icon: "search", active: path.startsWith("/search/") },
 ];
 const categories = taxonomy.categories.filter((category) => category.url);
-const searchIndex = JSON.stringify(
-  taxonomy.posts.map((post) => ({
-    title: post.title,
-    summary: post.summary,
-    category: taxonomy.categoryById.get(post.categoryIds[0])?.label ?? "",
-    tags: post.tagIds.map((id) => taxonomy.tagById.get(id)?.label ?? id),
-    url: post.url,
-  })),
-);
 ---
 
 <aside id="profile-rail" class="profile-rail" aria-label="프로필과 탐색" data-drawer>
@@ -42,15 +32,16 @@ const searchIndex = JSON.stringify(
       )}
     </section>
 
-    <div class="rail-search" data-rail-search>
+    {path !== "/search/" && <div class="rail-search" data-rail-search>
       <form class="rail-search__form" action="/search/" role="search">
         <label class="sr-only" for="rail-search-input">{UI.navSearch}</label>
-        <svg class="rail-search__icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"></circle><path d="m16.5 16.5 4 4"></path></svg>
-        <input id="rail-search-input" type="search" name="q" inputmode="search" autocomplete="off" placeholder="블로그 검색" data-rail-search-input />
+        <input id="rail-search-input" type="search" name="q" enterkeyhint="search" autocomplete="off" placeholder={UI.navSearch} aria-controls="rail-search-results" data-rail-search-input />
+        <button type="submit" class="rail-search__submit" aria-label="전체 검색 결과 보기">
+          <svg class="rail-search__icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"></circle><path d="m16.5 16.5 4 4"></path></svg>
+        </button>
       </form>
-      <div class="rail-search__results" hidden data-rail-search-results></div>
-      <template data-rail-search-index>{searchIndex}</template>
-    </div>
+      <div id="rail-search-results" class="rail-search__results" hidden data-rail-search-results></div>
+    </div>}
 
     <nav class="rail-nav" aria-label="주요 메뉴">
       <ul>
@@ -62,7 +53,6 @@ const searchIndex = JSON.stringify(
                 {item.icon === "home" && <path d="M4 11 12 4l8 7M6 9.5V20h12V9.5" />}
                 {item.icon === "list" && <path d="M8 6h12M8 12h12M8 18h12M4 6h.01M4 12h.01M4 18h.01" />}
                 {item.icon === "user" && <><circle cx="12" cy="8" r="4" /><path d="M4 20c0-4 3.6-7 8-7s8 3 8 7" /></>}
-                {item.icon === "search" && <><circle cx="11" cy="11" r="7" /><path d="m16.5 16.5 4 4" /></>}
               </svg>
               <span class="rail-nav__label">{item.label}</span>
               {typeof item.count === "number" && <span class="rail-count">{item.count}</span>}
@@ -132,69 +122,71 @@ const searchIndex = JSON.stringify(
   </div>
 </aside>
 
-<script is:inline>
-  (() => {
-    const root = document.querySelector("[data-rail-search]");
-    const input = root?.querySelector("[data-rail-search-input]");
-    const results = root?.querySelector("[data-rail-search-results]");
-    const index = root?.querySelector("[data-rail-search-index]");
-    if (!root || !(input instanceof HTMLInputElement) || !results || !index) return;
+<script>
+  import { loadSearchIndex, searchPosts } from "../lib/post-search";
 
-    let items = [];
-    try {
-      const raw = index instanceof HTMLTemplateElement ? index.content.textContent : index.textContent;
-      items = JSON.parse((raw || "[]").trim());
-    } catch {
-      items = [];
-    }
+  const root = document.querySelector<HTMLElement>("[data-rail-search]");
+  const input = root?.querySelector<HTMLInputElement>("[data-rail-search-input]");
+  const results = root?.querySelector<HTMLElement>("[data-rail-search-results]");
 
+  if (root && input && results) {
+    let revision = 0;
     const close = () => {
+      ++revision;
       results.hidden = true;
-      input.setAttribute("aria-expanded", "false");
     };
 
-    const render = () => {
-      const query = input.value.trim().toLocaleLowerCase("ko-KR");
-      results.textContent = "";
-      if (!query) {
-        close();
-        return;
-      }
-      const found = items
-        .filter((item) => [item.title, item.summary, item.category, ...(item.tags || [])].join(" ").toLocaleLowerCase("ko-KR").includes(query))
-        .slice(0, 6);
-      if (found.length === 0) {
-        const empty = document.createElement("p");
-        empty.className = "rail-search__empty";
-        empty.textContent = "검색 결과가 없습니다";
-        results.append(empty);
-      } else {
-        for (const item of found) {
+    const suggest = async () => {
+      close();
+      const query = input.value.trim();
+      if (!query) return;
+      const request = revision;
+      try {
+        const items = await loadSearchIndex();
+        if (request !== revision || !root.contains(document.activeElement)) return;
+        const matches = searchPosts(items, query).slice(0, 6);
+        const fragment = document.createDocumentFragment();
+        for (const item of matches) {
           const link = document.createElement("a");
-          link.href = item.url;
+          link.href = item.href;
           const title = document.createElement("strong");
           title.textContent = item.title;
           const meta = document.createElement("span");
-          meta.textContent = item.category || "글";
+          meta.textContent = item.categories.join(", ");
           link.append(title, meta);
-          results.append(link);
+          fragment.append(link);
         }
+        if (!matches.length) {
+          const empty = document.createElement("p");
+          empty.className = "rail-search__empty";
+          empty.textContent = "검색 결과가 없습니다.";
+          fragment.append(empty);
+        }
+        results.replaceChildren(fragment);
+        results.hidden = false;
+      } catch {
+        // The native form still opens the full results page if a preview is unavailable.
       }
-      results.hidden = false;
-      input.setAttribute("aria-expanded", "true");
     };
 
-    input.setAttribute("aria-expanded", "false");
-    input.addEventListener("input", render);
-    input.addEventListener("keydown", (event) => {
-      if (event.key === "Escape" && !results.hidden) {
+    input.addEventListener("compositionstart", close);
+    input.addEventListener("input", (event) => {
+      if (!(event instanceof InputEvent && event.isComposing)) suggest();
+    });
+    input.addEventListener("compositionend", suggest);
+    input.addEventListener("focus", suggest);
+    root.addEventListener("keydown", (event) => {
+      if (event.key === "Escape" && !event.isComposing && !results.hidden) {
         event.preventDefault();
-        event.stopPropagation();
+        input.focus();
         close();
       }
+    });
+    root.addEventListener("focusout", (event) => {
+      if (!(event.relatedTarget instanceof Node) || !root.contains(event.relatedTarget)) close();
     });
     document.addEventListener("click", (event) => {
       if (event.target instanceof Node && !root.contains(event.target)) close();
     });
-  })();
+  }
 </script>

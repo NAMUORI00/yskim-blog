@@ -1,123 +1,135 @@
 ---
 import Base from "../layouts/Base.astro";
 import { SITE, UI } from "../config";
-import { getTaxonomy } from "../lib/posts";
-import { UNCATEGORIZED_ID } from "../lib/taxonomy.mjs";
-
-const taxonomy = await getTaxonomy();
-const posts = taxonomy.posts;
-const searchItems = posts.map((post) => ({
-  title: post.title,
-  slug: post.slug,
-  href: post.url,
-  summary: post.summary,
-  date: post.date.toISOString().slice(0, 10),
-  categories: post.categoryIds.filter((id) => id !== UNCATEGORIZED_ID).map((id) => taxonomy.categoryById.get(id)!.label),
-  subcategories: post.childCategories.map((child) => child.label),
-  tags: post.tagIds.map((id) => taxonomy.tagById.get(id)!.label),
-}));
-const searchIndex = JSON.stringify(searchItems);
 ---
 
 <Base title={UI.navSearch} description={`${SITE.title} 글 검색`}>
-  <section class="search-page" aria-labelledby="search-title">
+  <section class="search-page" aria-labelledby="search-title" data-search-page>
     <header class="page-head">
       <p class="eyebrow">Search</p>
       <h1 id="search-title">{UI.navSearch}</h1>
-      <p class="page-head__meta" data-search-count aria-live="polite">글 {posts.length}개</p>
+      <p class="page-head__meta" role="status" aria-live="polite" aria-atomic="true" data-search-count></p>
     </header>
     <div class="search-panel">
-      <label class="search-field">
-        <span>검색어</span>
-        <input type="search" inputmode="search" autocomplete="off" placeholder="제목, 요약, 상위·하위 카테고리, 태그" data-search-input />
-      </label>
-      <noscript><p class="search-empty">검색은 JavaScript가 필요합니다. <a href="/posts/">모든 글</a>에서 찾아볼 수 있습니다.</p></noscript>
-      <div class="search-results" data-search-results></div>
-      <template class="search-index" data-search-index>{searchIndex}</template>
+      <form class="search-field" action="/search/" method="get" role="search" aria-label="블로그 글 검색" data-search-form>
+        <label for="post-search-input"><span>검색어</span></label>
+        <div class="search-form__controls">
+          <input id="post-search-input" type="search" name="q" inputmode="search" enterkeyhint="search" autocomplete="off"
+            placeholder="제목, 요약, 카테고리, 태그" aria-controls="post-search-results" data-search-input />
+          <button type="submit" class="primary-link">검색</button>
+          <button type="reset" class="text-link" data-search-clear hidden>지우기</button>
+        </div>
+      </form>
+      <noscript><p class="search-empty">검색을 사용하려면 JavaScript를 켜 주세요. <a href="/posts/">모든 글</a>에서도 글을 찾을 수 있습니다.</p></noscript>
+      <button type="button" class="text-link" data-search-retry hidden>다시 시도</button>
+      <div class="search-results" id="post-search-results" data-search-results></div>
     </div>
   </section>
 
-  <script is:inline>
-    (() => {
-      const input = document.querySelector("[data-search-input]");
-      const results = document.querySelector("[data-search-results]");
-      const count = document.querySelector("[data-search-count]");
-      const index = document.querySelector("[data-search-index]");
-      if (!input || !results || !count || !index) return;
+  <script>
+    import { loadSearchIndex, searchPosts, type SearchItem } from "../lib/post-search";
 
-      let items = [];
-      try {
-        const raw = index instanceof HTMLTemplateElement ? index.content.textContent : index.textContent;
-        items = JSON.parse(raw.trim());
-      } catch {
-        items = [];
+    function resultLink(item: SearchItem) {
+      const link = document.createElement("a");
+      link.className = "search-result";
+      link.href = item.href;
+      const meta = document.createElement("span");
+      meta.className = "search-result-meta";
+      const path = [item.categories.join(", "), item.subcategories.join(", ")].filter(Boolean).join(" › ");
+      meta.textContent = [item.date, path].filter(Boolean).join(" · ");
+      const title = document.createElement("strong");
+      title.textContent = item.title;
+      link.append(meta, title);
+      if (item.summary) {
+        const summary = document.createElement("span");
+        summary.className = "search-result-summary";
+        summary.textContent = item.summary;
+        link.append(summary);
+      }
+      if (item.tags.length) {
+        const tags = document.createElement("span");
+        tags.className = "search-result-tags";
+        tags.textContent = item.tags.slice(0, 5).map((tag) => `#${tag}`).join(" ");
+        link.append(tags);
+      }
+      return link;
+    }
+
+    function setup(root: HTMLElement) {
+      const form = root.querySelector<HTMLFormElement>("[data-search-form]")!;
+      const input = form.querySelector<HTMLInputElement>("[data-search-input]")!;
+      const clear = form.querySelector<HTMLButtonElement>("[data-search-clear]")!;
+      const retry = root.querySelector<HTMLButtonElement>("[data-search-retry]")!;
+      const results = root.querySelector<HTMLElement>("[data-search-results]")!;
+      const count = root.querySelector<HTMLElement>("[data-search-count]")!;
+      let items: SearchItem[] | undefined;
+      let composing = false;
+      let query = "";
+
+      function render() {
+        clear.hidden = input.value.length === 0;
+        if (!items) return;
+        const matches = searchPosts(items, query);
+        const text = matches.length ? `글 ${matches.length}개` : (query.trim() ? "검색 결과가 없습니다." : "공개된 글이 없습니다.");
+        if (count.textContent !== text) count.textContent = text;
+        results.replaceChildren(...matches.map(resultLink));
       }
 
-      const params = new URLSearchParams(window.location.search);
-      const initialQuery = params.get("q") || "";
-      input.value = initialQuery;
+      function applyInput() {
+        query = input.value;
+        const url = new URL(location.href);
+        if (query.trim()) url.searchParams.set("q", query.trim());
+        else url.searchParams.delete("q");
+        if (url.href !== location.href) history.replaceState(history.state, "", url);
+        render();
+      }
 
-      const normalize = (value) => String(value || "").toLocaleLowerCase("ko-KR");
-      const matches = (item, query) => {
-        if (!query) return true;
-        const haystack = [
-          item.title,
-          item.slug,
-          item.href,
-          item.summary,
-          item.date,
-          ...(item.categories || []),
-          ...(item.subcategories || []),
-          ...(item.tags || []),
-        ].map(normalize).join(" ");
-        return haystack.includes(query);
-      };
+      function restore() {
+        composing = false;
+        query = new URL(location.href).searchParams.get("q") ?? "";
+        input.value = query;
+        render();
+      }
 
-      const render = () => {
-        const query = normalize(input.value.trim());
-        const filtered = items.filter((item) => matches(item, query));
-        count.textContent = `글 ${filtered.length}개`;
-        results.replaceChildren();
-
-        if (filtered.length === 0) {
-          const empty = document.createElement("p");
-          empty.className = "search-empty";
-          empty.textContent = "검색 결과가 없습니다.";
-          results.append(empty);
-          return;
+      async function load() {
+        retry.hidden = true;
+        results.setAttribute("aria-busy", "true");
+        count.textContent = "검색할 글을 불러오는 중입니다.";
+        try {
+          items = await loadSearchIndex();
+          render();
+        } catch {
+          count.textContent = "검색할 글을 불러오지 못했습니다.";
+          retry.hidden = false;
+        } finally {
+          results.removeAttribute("aria-busy");
         }
+      }
 
-        for (const item of filtered) {
-          const link = document.createElement("a");
-          link.className = "search-result";
-          link.href = item.href;
+      input.addEventListener("compositionstart", () => { composing = true; });
+      input.addEventListener("compositionend", () => { composing = false; applyInput(); });
+      input.addEventListener("input", (event) => {
+        if (!composing && !(event as InputEvent).isComposing) applyInput();
+      });
+      form.addEventListener("submit", (event) => {
+        event.preventDefault();
+        if (!composing) applyInput();
+      });
+      form.addEventListener("reset", (event) => {
+        event.preventDefault();
+        composing = false;
+        input.value = "";
+        applyInput();
+        input.focus();
+      });
+      retry.addEventListener("click", () => { input.focus(); void load(); });
+      window.addEventListener("popstate", restore);
+      window.addEventListener("pageshow", (event) => { if (event.persisted) restore(); });
+      restore();
+      void load();
+    }
 
-          const meta = document.createElement("span");
-          meta.className = "search-result-meta";
-          const category = (item.categories || []).join(", ");
-          const children = (item.subcategories || []).join(", ");
-          meta.textContent = [item.date, [category, children].filter(Boolean).join(" › ")].filter(Boolean).join(" · ");
-
-          const title = document.createElement("strong");
-          title.textContent = item.title;
-
-          const summary = document.createElement("span");
-          summary.className = "search-result-summary";
-          summary.textContent = item.summary || "";
-
-          const tags = document.createElement("span");
-          tags.className = "search-result-tags";
-          tags.textContent = (item.tags || []).slice(0, 5).map((tag) => `#${tag}`).join(" ");
-
-          link.append(meta, title);
-          if (item.summary) link.append(summary);
-          if ((item.tags || []).length > 0) link.append(tags);
-          results.append(link);
-        }
-      };
-
-      input.addEventListener("input", render);
-      render();
-    })();
+    const page = document.querySelector<HTMLElement>("[data-search-page]");
+    if (page) setup(page);
   </script>
 </Base>

@@ -19,9 +19,9 @@ import { SITE, UI } from "../config";
   </button>
   <a class="mobile-brand" href="/">{SITE.title}</a>
   <div class="mobile-actions">
-    <a class="icon-button" href="/search/" aria-label={UI.navSearch}>
+    {Astro.url.pathname !== "/search/" && <a class="icon-button" href="/search/" aria-label={UI.navSearch}>
       <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"></circle><path d="m16.5 16.5 4 4"></path></svg>
-    </a>
+    </a>}
     <button
       class="icon-button theme-toggle"
       type="button"
@@ -37,18 +37,18 @@ import { SITE, UI } from "../config";
   </div>
 </header>
 
-<script is:inline>
+<script>
   (() => {
-    const toggle = document.querySelector("[data-nav-toggle]");
+    const toggle = document.querySelector<HTMLButtonElement>("[data-nav-toggle]");
     const drawer = document.getElementById("profile-rail");
-    const scrim = document.querySelector("[data-drawer-scrim]");
+    const scrim = document.querySelector<HTMLElement>("[data-drawer-scrim]");
     if (!toggle || !drawer) return;
 
     const mq = window.matchMedia("(max-width: 768px)");
-    const focusable = () => [...drawer.querySelectorAll("a[href], button:not([disabled]), input:not([disabled])")];
+    const focusable = () => [...drawer.querySelectorAll<HTMLElement>("a[href], button:not([disabled]), input:not([disabled])")].filter((item) => item.getClientRects().length > 0);
     const behind = [...document.querySelectorAll("[data-drawer-inert]")];
 
-    const setOpen = (open, { restoreFocus = true } = {}) => {
+    const setOpen = (open: boolean, { restoreFocus = true } = {}) => {
       drawer.classList.toggle("is-open", open);
       document.body.classList.toggle("nav-open", open);
       for (const element of behind) element.toggleAttribute("inert", open);

@@ -70,15 +70,15 @@ test("post rows link the title, category, and tags separately and cap tags at si
   assert.match(card, /<li><a href=\{tag\.url\}>\{tag\.label\}<\/a><\/li>/);
 });
 
-test("search keeps the same client index and query parameter", async () => {
-  const search = await read("src/pages/search.astro");
-
+test("the search page uses the shared index and keeps its GET URL", async () => {
+  const [search, index] = await Promise.all([read("src/pages/search.astro"), read("src/pages/search/index.json.ts")]);
+  assert.match(search, /<form[^>]*action="\/search\/"[^>]*method="get"[^>]*role="search"/);
+  assert.match(search, /name="q"/);
   assert.match(search, /data-search-input/);
-  assert.match(search, /slug: post\.slug/);
-  assert.match(search, /subcategories: post\.childCategories\.map/);
-  assert.match(search, /item\.slug/);
-  assert.match(search, /params\.get\("q"\)/);
-  assert.match(search, /index instanceof HTMLTemplateElement \? index\.content\.textContent : index\.textContent/);
+  assert.match(search, /from "\.\.\/lib\/post-search"/);
+  assert.doesNotMatch(search, /data-search-index|JSON\.stringify\(searchItems\)/);
+  assert.match(index, /getTaxonomy\(\)/);
+  assert.match(index, /subcategories: post\.childCategories\.map/);
 });
 
 test("site css lays out the home intro, post rows, facets, and pagination", async () => {

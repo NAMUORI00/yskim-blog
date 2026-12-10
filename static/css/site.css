@@ -352,24 +352,37 @@ html.theme-dark .rail-avatar img {
   position: relative;
 }
 
-.rail-search__icon {
+.rail-search__submit {
   position: absolute;
-  top: 50%;
-  left: 10px;
-  width: 14px;
-  height: 14px;
+  inset-block: 0;
+  right: 0;
+  display: grid;
+  place-items: center;
+  width: 38px;
+  color: var(--muted);
+  background: none;
+  border: 0;
+  border-radius: 999px;
+  cursor: pointer;
+}
+
+.rail-search__submit:is(:hover, :focus-visible) {
+  color: var(--accent);
+}
+
+.rail-search__icon {
+  width: 16px;
+  height: 16px;
   fill: none;
-  stroke: var(--muted);
+  stroke: currentColor;
   stroke-width: 2;
   stroke-linecap: round;
-  transform: translateY(-50%);
-  pointer-events: none;
 }
 
 .rail-search input {
   width: 100%;
   min-height: 36px;
-  padding: 0 var(--space-3) 0 32px;
+  padding: 0 38px 0 var(--space-3);
   color: var(--heading);
   background: var(--bg);
   border: 1px solid var(--line);
@@ -2181,12 +2194,32 @@ body.theme-dark .chroma .s {
   gap: var(--space-2);
 }
 
-.search-field span {
+.search-field > label {
   color: var(--muted);
   font-family: var(--font-mono);
   font-size: 0.6875rem;
   letter-spacing: 0.06em;
   text-transform: uppercase;
+}
+
+.search-form__controls {
+  display: flex;
+  align-items: stretch;
+  gap: var(--space-2);
+}
+
+.search-form__controls input {
+  flex: 1;
+  min-width: 0;
+}
+
+.search-form__controls button {
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.search-form__controls button[hidden] {
+  display: none;
 }
 
 .search-field input {
@@ -2348,6 +2381,9 @@ body.theme-dark .chroma .s {
 }
 
 @media (max-width: 768px) {
+  .rail-search {
+    display: none;
+  }
   :root {
     --column-pad-x: 1.25rem;
     --column-pad-top: 1.75rem;
