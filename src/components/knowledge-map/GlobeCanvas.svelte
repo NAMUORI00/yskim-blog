@@ -14,6 +14,7 @@
     linkOpacity,
     navigateDomains,
     nodeOpacity,
+    projectGlobe,
   } from "../../lib/graph/globe-scene.mjs";
   import { DRIFT_PX } from "../../lib/graph/motion.mjs";
   import { createMotionDriver } from "../../lib/graph/motion-driver.mjs";
@@ -54,8 +55,9 @@
   let previousSides = new Map();
 
   const classification = $derived(classifyGlobe(graph, focusId, currentId));
+  const projection = $derived(projectGlobe({ graph, layout, view, camera, variant, currentId }));
   const scene = $derived(
-    computeGlobeScene({ graph, layout, view, camera, variant, classification, density, starId, currentId, hiddenDomain, previousSides }),
+    computeGlobeScene({ graph, view, camera, variant, classification, projection, density, starId, currentId, hiddenDomain, previousSides }),
   );
   const animate = $derived(motion && interactive);
   const roving = $derived(rovingId && graph.domainByKey.has(rovingId) ? rovingId : graph.domains.find((domain) => domain.id !== hiddenDomain)?.key ?? null);
@@ -192,11 +194,11 @@
         </radialGradient>
       </defs>
     {/if}
-    <path class="kg3-equator" d={running ? undefined : scene.equator} />
+    <path class="kg3-equator" d={running ? undefined : projection.equator} />
     <g class="kg3-spokes">
       {#each scene.spokes as spoke (spoke.domain)}
         {#if spoke.domain !== hiddenDomain}
-          <line class="kg3-spoke" data-domain={spoke.domain} data-state={spoke.state} x1={running ? undefined : fx(scene.core.x)} y1={running ? undefined : fx(scene.core.y)} x2={running ? undefined : fx(spoke.x)} y2={running ? undefined : fx(spoke.y)} />
+          <line class="kg3-spoke" data-domain={spoke.domain} data-state={spoke.state} x1={running ? undefined : fx(projection.core.x)} y1={running ? undefined : fx(projection.core.y)} x2={running ? undefined : fx(spoke.x)} y2={running ? undefined : fx(spoke.y)} />
         {/if}
       {/each}
     </g>
@@ -248,11 +250,11 @@
     {/if}
     <!-- Far to near; the centre's glow sits between the stars behind it and those in front. -->
     <g class="kg3-nodes">
-      {#each scene.order as id, index (id)}
+      {#each projection.order as id, index (id)}
         {@const node = graph.byId.get(id)}
-        {@const point = scene.points.get(id)}
-        {#if index === scene.behind}
-          <circle class="kg3-core-glow" cx={fx(scene.core.x)} cy={fx(scene.core.y)} r={variant === "explorer" ? 18 : 15} />
+        {@const point = projection.points.get(id)}
+        {#if index === projection.behind}
+          <circle class="kg3-core-glow" cx={fx(projection.core.x)} cy={fx(projection.core.y)} r={variant === "explorer" ? 18 : 15} />
         {/if}
         {#if node && point && node.domain !== hiddenDomain}
           {@const state = scene.states.get(id) ?? "idle"}
@@ -281,8 +283,8 @@
           </g>
         {/if}
       {/each}
-      {#if scene.behind >= scene.order.length}
-        <circle class="kg3-core-glow" cx={fx(scene.core.x)} cy={fx(scene.core.y)} r={variant === "explorer" ? 18 : 15} />
+      {#if projection.behind >= projection.order.length}
+        <circle class="kg3-core-glow" cx={fx(projection.core.x)} cy={fx(projection.core.y)} r={variant === "explorer" ? 18 : 15} />
       {/if}
     </g>
   </svg>
@@ -300,8 +302,8 @@
     <span
       class="kg3-core-label"
       aria-hidden="true"
-      style:left="{fx(scene.core.x - (variant === 'explorer' ? 12 : 9))}px"
-      style:top="{fx(scene.core.y - (variant === 'explorer' ? 12 : 9))}px"
+      style:left="{fx(projection.core.x - (variant === 'explorer' ? 12 : 9))}px"
+      style:top="{fx(projection.core.y - (variant === 'explorer' ? 12 : 9))}px"
       style:width="{variant === 'explorer' ? 24 : 18}px"
       style:height="{variant === 'explorer' ? 24 : 18}px"
     ><b>Me</b></span>
@@ -329,7 +331,7 @@
         {/if}
       {/each}
       {#each graph.nodes as node (node.id)}
-        {@const point = scene.points.get(node.id)}
+        {@const point = projection.points.get(node.id)}
         {#if point && node.domain !== hiddenDomain}
           <!-- svelte-ignore a11y_click_events_have_key_events, a11y_no_static_element_interactions -->
           <span
@@ -341,7 +343,7 @@
             style:top="{running ? 0 : fx(point.y)}px"
             style:width="{hit}px"
             style:height="{hit}px"
-            style:z-index={20 + (scene.rank.get(node.id) ?? 0)}
+            style:z-index={20 + (projection.rank.get(node.id) ?? 0)}
             onclick={(event) => {
               if (!guarded(event)) onOpen(node.domain, node.id);
             }}
@@ -354,7 +356,7 @@
 
     {#each graph.nodes as node (node.id)}
       {@const placed = scene.labels.get(node.id)}
-      {@const point = scene.points.get(node.id)}
+      {@const point = projection.points.get(node.id)}
       {#if placed && point}
         {@const state = scene.states.get(node.id)}
         {@const star = node.id === starId}

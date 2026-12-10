@@ -83,6 +83,28 @@ export function classifyGlobe(graph, focusId, currentId, depth = PREVIEW_DEPTH) 
   return { hood, states, domainStates, links };
 }
 
+// Hover changes the labels and link tiers, but leaves every star at the same depth and pixel.
+export function projectGlobe({ graph, layout, view, camera, variant, currentId = null }) {
+  const grow = Math.pow(camera.zoom, 0.4) * DOT_SCALE[variant];
+  const points = new Map();
+  const project = frameProjection(view, camera, layout);
+  for (const node of graph.nodes) {
+    const position = layout.positions.get(node.id);
+    if (!position) continue;
+    const projected = project(position);
+    const current = node.id === currentId ? 1.2 : 1;
+    points.set(node.id, { ...projected, r: nodeRadius(node) * clamp(projected.scale, 0.72, 1.45) * grow * current });
+  }
+  const order = [...points.keys()].sort((a, b) => points.get(b).depth - points.get(a).depth || (a < b ? -1 : a > b ? 1 : 0));
+  const rank = new Map(order.map((id, index) => [id, index]));
+  const behind = order.filter((id) => points.get(id).depth > CAMERA_DISTANCE).length;
+  const domains = projectDomains(graph, layout, view, camera)
+    .map(({ domain, point, r }) => ({ domain, x: point.x, y: point.y, r: r * 1.15 + 6 * grow, fog: point.fog, depth: point.depth }))
+    .sort((a, b) => b.depth - a.depth);
+  const core = { x: view.cx + camera.panX, y: view.cy + camera.panY, box: coreBox(view, camera) };
+  return { points, order, rank, behind, domains, core, equator: equatorPath(view, camera, layout) };
+}
+
 /**
  * @param input.graph indexed graph (only the stars to draw)
  * @param input.focusId previewed/opened category key or a star id
@@ -93,7 +115,6 @@ export function classifyGlobe(graph, focusId, currentId, depth = PREVIEW_DEPTH) 
 export function computeGlobeScene(input) {
   const {
     graph,
-    layout,
     view,
     camera,
     variant,
@@ -107,20 +128,8 @@ export function computeGlobeScene(input) {
   } = input;
   const classification = input.classification ?? classifyGlobe(graph, focusId, currentId, depth);
   const { hood, states, domainStates } = classification;
-  const grow = Math.pow(camera.zoom, 0.4) * DOT_SCALE[variant];
-
-  const points = new Map();
-  const project = frameProjection(view, camera, layout);
-  for (const node of graph.nodes) {
-    const position = layout.positions.get(node.id);
-    if (!position) continue;
-    const projected = project(position);
-    const current = node.id === currentId ? 1.2 : 1;
-    points.set(node.id, { ...projected, r: nodeRadius(node) * clamp(projected.scale, 0.72, 1.45) * grow * current });
-  }
-  const order = [...points.keys()].sort((a, b) => points.get(b).depth - points.get(a).depth || (a < b ? -1 : a > b ? 1 : 0));
-  const rank = new Map(order.map((id, index) => [id, index]));
-  const behind = order.filter((id) => points.get(id).depth > CAMERA_DISTANCE).length;
+  const projection = input.projection ?? projectGlobe(input);
+  const { points, order, rank, behind, core, equator } = projection;
   const links = [];
   for (const { key, source, target, relation, tier, cross } of classification.links) {
     const a = points.get(source);
@@ -128,11 +137,7 @@ export function computeGlobeScene(input) {
     if (a && b) links.push({ key, source, target, relation, tier, cross, a, b });
   }
 
-  const domains = projectDomains(graph, layout, view, camera)
-    .map(({ domain, point, r }) => ({ domain, x: point.x, y: point.y, r: r * 1.15 + 6 * grow, fog: point.fog, depth: point.depth, state: domainStates.get(domain.id) }))
-    .sort((a, b) => b.depth - a.depth);
-
-  const core = { x: view.cx + camera.panX, y: view.cy + camera.panY, box: coreBox(view, camera) };
+  const domains = projection.domains.map((item) => ({ ...item, state: domainStates.get(item.domain.id) }));
   const spokes = domains.map((item) => ({ domain: item.domain.id, x: item.x, y: item.y, state: item.state }));
 
   const fontSize = labelFont(variant, view.width);
@@ -206,7 +211,7 @@ export function computeGlobeScene(input) {
     if (placed) labels.set(star.id, placed);
   }
 
-  return { hood, points, order, behind, rank, states, links, labels, domains, core, spokes, equator: equatorPath(view, camera, layout), fontSize, domainSize };
+  return { hood, points, order, behind, rank, states, links, labels, domains, core, spokes, equator, fontSize, domainSize };
 }
 
 /* ── opacity rules ───────────────────────────────────────────── */

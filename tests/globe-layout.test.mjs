@@ -20,7 +20,7 @@ import {
   RAIL_WIDTHS,
   toCamera,
 } from "../src/lib/graph/globe-layout.mjs";
-import { CANVAS_PADDING, classifyGlobe, computeGlobeScene, navigateDomains } from "../src/lib/graph/globe-scene.mjs";
+import { CANVAS_PADDING, classifyGlobe, computeGlobeScene, navigateDomains, projectGlobe } from "../src/lib/graph/globe-scene.mjs";
 import { buildMotionModel, motionFrame, nodeDrift } from "../src/lib/graph/motion.mjs";
 import { buildTaxonomy } from "../src/lib/taxonomy.mjs";
 
@@ -211,6 +211,30 @@ test("rotating a focused globe reuses the same connections and projects their ne
 
   assert.notDeepEqual(first.points.get(currentId), second.points.get(currentId));
   assert.deepEqual(second, computeGlobeScene({ ...input, camera: turned, focusId }));
+});
+
+test("hovering posts, topics, and categories shares projection without freezing their labels or links", () => {
+  const graph = blog();
+  const layout = layoutGlobe(graph);
+  const currentId = "post:0-0";
+  const topicId = graph.nodes.find((node) => node.kind === "topic").id;
+  const input = { graph, layout, view: railView(layout), camera: defaultCamera(layout), variant: "rail", currentId };
+  const projection = projectGlobe(input);
+  for (const density of ["quiet", "rich"]) {
+    for (const focusId of [null, currentId, topicId, graph.domains[1].key]) {
+      const starId = graph.byId.has(focusId) ? focusId : null;
+      const options = { ...input, density, focusId, starId };
+      const scene = computeGlobeScene({ ...options, projection });
+      assert.deepEqual(scene, computeGlobeScene(options));
+      assert.equal(scene.order, projection.order);
+      assert.equal(scene.rank, projection.rank);
+      assert.equal(scene.points, projection.points);
+      for (const link of scene.links) {
+        assert.equal(link.a, projection.points.get(link.source));
+        assert.equal(link.b, projection.points.get(link.target));
+      }
+    }
+  }
 });
 
 test("a category neighbourhood covers its posts and topics", () => {
